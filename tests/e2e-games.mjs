@@ -1332,6 +1332,42 @@ const scenarios = {
     await pages[1].waitForSelector('text=第2局');
     console.log(`  tobikoe: 人の手 ${moves}`);
   },
+  async holdem() {
+    const { pages } = await openGame('ホールデム・ポーカー', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.locator('select:has(option[value="30"])').selectOption('10');
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    let acts = 0, raises = 0, showdowns = 0;
+    for (let i = 0; i < 600; i++) {
+      if (await has(pages[0], 'button:has-text("もう一度遊ぶ")')) break;
+      let acted = false;
+      for (const p of pages) {
+        const next = p.locator('button:has-text("次のハンドへ")');
+        if (await next.count()) {
+          if (showdowns === 0 && (await has(p, 'h3:has-text("ショーダウン")'))) { await shot(p, 'holdem-2-showdown'); showdowns++; }
+          await next.click(); acted = true; break;
+        }
+        const call = p.locator('.hd-actions button.primary');
+        if (!(await call.count())) continue;
+        if (acts === 2) await shot(p, 'holdem-1-bet');
+        // ときどき最小レイズ、ふだんはチェック／コール
+        const raise = p.locator('.hd-actions button:has-text("レイズ"), .hd-actions button:has-text("ベット")');
+        if (raises < 3 && acts % 4 === 1 && (await raise.count())) { await raise.first().click(); raises++; } else await call.click();
+        acts++;
+        acted = true;
+        break;
+      }
+      await pause(pages[0], acted ? 120 : 250);
+    }
+    await pages[1].waitForSelector('button:has-text("もう一度遊ぶ")');
+    await shot(pages[1], 'holdem-3-end');
+    assert.ok(acts > 5, `賭けた ${acts}`);
+    assert.match(await pages[0].locator('.log').innerText(), /さんの勝ち/);
+    await pages[0].getByRole('button', { name: 'もう一度遊ぶ' }).click();
+    await pages[1].waitForSelector('text=第1ハンド');
+    console.log(`  holdem: 操作 ${acts}・レイズ ${raises}・ショーダウン画面 ${showdowns}`);
+  },
 };
 
 try {
