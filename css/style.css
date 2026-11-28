@@ -1150,3 +1150,22 @@ button.bg-cell.can:hover { border-color: #ffd36b; transform: translateY(-2px); }
 @keyframes tb-pulse { from { fill-opacity: 0.45; } to { fill-opacity: 0.95; } }
 @media (prefers-reduced-motion: reduce) { .tb-dest { animation: none; } }
 .tb-dot { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; margin-right: 4px; border: 1px solid rgb(0 0 0 / 0.4); vertical-align: -1px; }
+
+/* ホールデム・ポーカー */
+.hd-table { margin: 8px 0; }
+.hd-board { display: flex; gap: 6px; justify-content: center; margin-top: 6px; flex-wrap: wrap; }
+.pcard.hd-slot { background: rgb(0 0 0 / 0.18); border: 1px dashed rgb(255 255 255 / 0.3); box-shadow: none; cursor: default; }
+.pcard.hd-back { background: repeating-linear-gradient(45deg, #a83b3b, #a83b3b 6px, #bb4a4a 6px, #bb4a4a 12px); color: #fff; cursor: default; }
+.pcard.hd-hi { outline: 3px solid #ffd36b; }
+.hd-table .pcard, .hd-mine .pcard, .hd-shown .pcard { cursor: default; }
+.seat.hd-out { opacity: 0.55; }
+.hd-btn { display: inline-block; width: 1.2em; height: 1.2em; line-height: 1.2em; text-align: center; border-radius: 50%; background: #fff; color: #222; font-size: 0.75em; margin-right: 4px; font-weight: 900; }
+.hd-allin { color: #ffb4a8; }
+.hd-won { color: #ffd36b; }
+.hd-shown { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; margin-top: 4px; }
+.hd-shown .pcard { width: 30px; height: 42px; font-size: 0.75rem; }
+.hd-shown .pcard .suit { font-size: 0.85rem; }
+.hd-shown .small { width: 100%; }
+.hd-mine { margin-top: 6px; }
+.hd-actions { flex-wrap: wrap; }
+.btn.hd-allin-btn { background: #ffb4a8; color: #4a1010; }
