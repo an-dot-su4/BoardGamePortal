@@ -1368,6 +1368,40 @@ const scenarios = {
     await pages[1].waitForSelector('text=第1ハンド');
     console.log(`  holdem: 操作 ${acts}・レイズ ${raises}・ショーダウン画面 ${showdowns}`);
   },
+  async ngword() {
+    const { pages } = await openGame('NGワードゲーム', ['あき', 'はる', 'なつ'], VIEWPORT);
+    const [aki, haru, natsu] = pages;
+    // あきの画面で、ほかの2人の NGワードを読む（自分のものは ？？？）
+    await aki.waitForSelector('.ng-word');
+    const seatWord = async (page, name) => (await page.locator('.seat', { hasText: name }).locator('.ng-word').innerText()).replace('NG: ', '');
+    assert.equal(await seatWord(aki, 'あき'), '？？？');
+    const haruWord = await seatWord(aki, 'はる');
+    const natsuWord = await seatWord(aki, 'なつ');
+    // 書きかけの文字が描き直しで消えない
+    await aki.fill('.ng-input', '書きかけ');
+    await haru.fill('.ng-input', 'こんにちは、よろしく');
+    await haru.press('.ng-input', 'Enter');
+    await aki.waitForSelector('.ng-msg:has-text("よろしく")');
+    assert.equal(await aki.inputValue('.ng-input'), '書きかけ');
+    await aki.fill('.ng-input', '');
+    await natsu.getByRole('button', { name: '🔄 お題を変える' }).click();
+    await aki.waitForSelector('.ng-msg.sys');
+    await shot(aki, 'ngword-1-talk');
+    // はるが自分の NGワードを言ってアウト
+    await haru.fill('.ng-input', `そういえば${haruWord}の話なんだけど`);
+    await haru.locator('.ng-form button').click();
+    await haru.waitForSelector('.ng-msg.hit');
+    await haru.waitForSelector(`text=あなたはアウト`);
+    await shot(haru, 'ngword-2-out');
+    // なつもアウト → あきの勝ち
+    await natsu.fill('.ng-input', `${natsuWord}って言ったらどうなる？`);
+    await natsu.press('.ng-input', 'Enter');
+    await aki.waitForSelector('button:has-text("もう一回")');
+    await shot(aki, 'ngword-3-end');
+    assert.match(await aki.locator('.result-box').last().innerText(), /あき さんの勝ち/);
+    await aki.getByRole('button', { name: /もう一回/ }).click();
+    await natsu.waitForSelector('text=第2回');
+  },
 };
 
 try {
