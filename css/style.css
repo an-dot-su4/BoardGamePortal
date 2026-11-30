@@ -1186,3 +1186,28 @@ button.bg-cell.can:hover { border-color: #ffd36b; transform: translateY(-2px); }
 .ng-form[hidden] { display: none; }
 .ng-input { flex: 1 1 auto; min-width: 0; background: #fff; color: #222; }
 @media (max-width: 480px) { .ng-log { height: 240px; } }
+
+/* みんなでナンプレ */
+.np-grid { display: grid; grid-template-columns: repeat(9, 1fr); width: 100%; max-width: 432px; margin: 6px auto; border: 3px solid #1b2a22; background: #1b2a22; gap: 1px; }
+.np-cell { aspect-ratio: 1; border: none; padding: 0; background: #fffdf6; color: #1f5fbf; font-weight: 700; font-size: clamp(1rem, 4.6vw, 1.45rem); cursor: pointer; position: relative; display: flex; align-items: center; justify-content: center; }
+.np-cell.br { margin-right: 2px; }
+.np-cell.bb { margin-bottom: 2px; }
+.np-cell.given { color: #222; font-weight: 900; }
+.np-cell.answer { color: #c0392b; opacity: 0.55; }
+.np-cell.peer { background: #eaf2ea; }
+.np-cell.same { background: #ffe9a8; }
+.np-cell.sel { background: #ffd36b; }
+.np-cell.last { animation: np-pop 0.5s ease-out; }
+.np-cell.miss { background: #ffb4a8; color: #a01010; animation: np-shake 0.4s; }
+@keyframes np-pop { from { transform: scale(1.25); } to { transform: scale(1); } }
+@keyframes np-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .np-cell.last, .np-cell.miss { animation: none; } }
+.np-memo { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; height: 100%; font-size: clamp(0.45rem, 1.7vw, 0.62rem); color: #666; font-weight: 600; line-height: 1; }
+.np-memo i { font-style: normal; display: flex; align-items: center; justify-content: center; }
+.np-pad { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; max-width: 432px; margin: 8px auto; }
+.np-num { padding: 6px 0; display: flex; flex-direction: column; align-items: center; line-height: 1.1; min-width: 0; }
+.np-num strong { font-size: 1.2rem; }
+.np-num small { font-size: 0.6rem; opacity: 0.7; }
+.np-tool { grid-column: span 3; padding: 6px 4px; font-size: 0.8rem; }
+.np-lives { letter-spacing: 1px; }
+.np-misstext { color: #ffb4a8; font-weight: 800; }

@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { GAMES } from '../games/registry.js';
 import * as SB from '../games/sevenbridge/logic.js';
 import * as TB from '../games/tobikoe/logic.js';
+import * as NP from '../games/nanpure/logic.js';
 
 const PORT = 8138;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -1401,6 +1402,52 @@ const scenarios = {
     assert.match(await aki.locator('.result-box').last().innerText(), /あき さんの勝ち/);
     await aki.getByRole('button', { name: /もう一回/ }).click();
     await natsu.waitForSelector('text=第2回');
+  },
+  async nanpure() {
+    const { pages } = await openGame('みんなでナンプレ', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.locator('select:has(option[value="easy"])').selectOption('easy');
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    const [aki, haru] = pages;
+    // 盤の数字を読み、見えている盤から解いて入れる（ナンプレの解き方そのものは logic の solve を使う）
+    const readGrid = p => p.locator('.np-cell').evaluateAll(els => els.map(e => (e.classList.contains('given') || e.classList.contains('placed') ? Number(e.textContent) : 0)));
+    // まちがいを1回（ライフが減る）
+    let grid = await readGrid(aki);
+    const sol = [];
+    NP.solve(grid, 1, null, sol);
+    let cell = grid.findIndex(v => !v);
+    await aki.locator(`.np-cell[data-cell="${cell}"]`).click();
+    const wrong = sol[cell] === 9 ? 1 : sol[cell] + 1;
+    await aki.keyboard.press(String(wrong));
+    await aki.waitForSelector('.np-misstext');
+    await shot(aki, 'nanpure-1-miss');
+    // メモを書く
+    await haru.locator(`.np-cell[data-cell="${cell}"]`).click();
+    await haru.getByRole('button', { name: '💡 候補をメモ' }).click();
+    await haru.waitForSelector('.np-memo');
+    // 2人で交互に正しい数字を入れていく（CPU も入れる）
+    let placed = 0;
+    for (let i = 0; i < 200; i++) {
+      if (await has(aki, 'button:has-text("次の問題へ")')) break;
+      const p = pages[i % 2];
+      grid = await readGrid(p);
+      cell = grid.findIndex(v => !v);
+      if (cell < 0) { await pause(p, 200); continue; }
+      await p.locator(`.np-cell[data-cell="${cell}"]`).click();
+      const btn = p.locator('.np-num').nth(sol[cell] - 1);
+      if (await btn.isDisabled()) { await pause(p, 100); continue; }
+      await btn.click();
+      placed++;
+      if (placed === 10) await shot(p, 'nanpure-2-play');
+      await pause(p, 60);
+    }
+    await haru.waitForSelector('button:has-text("次の問題へ")');
+    await shot(haru, 'nanpure-3-clear');
+    assert.ok(placed > 5, `入れた ${placed}`);
+    assert.match(await aki.locator('.result-box').innerText(), /クリア/);
+    await aki.getByRole('button', { name: '次の問題へ' }).click();
+    await haru.waitForSelector('text=第2問');
   },
 };
 
