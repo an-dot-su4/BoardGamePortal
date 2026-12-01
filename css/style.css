@@ -1211,3 +1211,29 @@ button.bg-cell.can:hover { border-color: #ffd36b; transform: translateY(-2px); }
 .np-tool { grid-column: span 3; padding: 6px 4px; font-size: 0.8rem; }
 .np-lives { letter-spacing: 1px; }
 .np-misstext { color: #ffb4a8; font-weight: 800; }
+
+/* うわさの株式市場 */
+.kb-board { display: grid; gap: 6px; }
+.kb-row { display: grid; grid-template-columns: minmax(96px, 1.3fr) 70px 64px 64px auto; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid rgb(255 255 255 / 0.1); }
+.kb-row:last-child { border-bottom: none; }
+.kb-co { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.kb-icon { font-size: 1.3rem; }
+.kb-spark { width: 64px; height: 22px; }
+.kb-spark polyline { fill: none; stroke: #ffd36b; stroke-width: 2; stroke-linejoin: round; }
+.kb-qty { display: flex; align-items: center; gap: 3px; }
+.btn.kb-b { padding: 4px 7px; font-size: 0.8rem; min-width: 30px; }
+.kb-n { min-width: 40px; text-align: center; font-weight: 800; }
+.kb-up { color: #8fe3a0; }
+.kb-down { color: #ffb4a8; }
+.kb-card { display: inline-block; padding: 2px 8px; margin: 2px 4px 2px 0; border-radius: 6px; font-weight: 800; font-size: 0.85rem; background: #fffaf0; color: #333; }
+.kb-card.up { border-left: 5px solid #2e9d4f; }
+.kb-card.down { border-left: 5px solid #c0392b; }
+.kb-mine { margin: 6px 0; }
+@media (max-width: 560px) {
+  .kb-row { grid-template-columns: 1fr auto auto; grid-template-areas: 'co price held' 'qty qty qty'; }
+  .kb-co { grid-area: co; }
+  .kb-price { grid-area: price; }
+  .kb-held { grid-area: held; }
+  .kb-spark { display: none; }
+  .kb-qty { grid-area: qty; justify-content: flex-end; }
+}
