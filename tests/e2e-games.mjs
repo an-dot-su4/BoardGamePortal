@@ -1449,6 +1449,49 @@ const scenarios = {
     await aki.getByRole('button', { name: '次の問題へ' }).click();
     await haru.waitForSelector('text=第2問');
   },
+  async kabu() {
+    const { pages } = await openGame('うわさの株式市場', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.locator('select:has(option[value="8"])').selectOption('4');
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    let trades = 0;
+    for (let i = 0; i < 200; i++) {
+      if (await has(pages[0], 'button:has-text("もう一度遊ぶ")')) break;
+      let acted = false;
+      for (const p of pages) {
+        const next = p.locator('button:has-text("次のラウンドへ")');
+        if (await next.count()) {
+          if (trades <= 2) await shot(p, 'kabu-2-result');
+          await next.click(); acted = true; break;
+        }
+        if (!(await has(p, 'button:has-text("取引を決める"), button:has-text("見送る")'))) continue;
+        // 持ち株は全部売り、うわさで上がる会社（なければ鉄道）を買えるだけ買う
+        const rows = p.locator('.kb-row');
+        for (let k = 0; k < 4; k++) {
+          const sell = rows.nth(k).getByRole('button', { name: '全売' });
+          if (!(await sell.isDisabled())) await sell.click();
+        }
+        const up = await p.locator('.kb-mine .kb-card.up').first().textContent().catch(() => null);
+        const names = ['おにぎり屋', '鉄道', 'ゲーム会社', '農園'];
+        const k = Math.max(0, names.findIndex(n => up?.startsWith(n)));
+        const buy = rows.nth(k === -1 ? 1 : k).getByRole('button', { name: '全買' });
+        if (!(await buy.isDisabled())) await buy.click();
+        if (trades === 0) await shot(p, 'kabu-1-trade');
+        await p.locator('button:has-text("取引を決める"), button:has-text("見送る")').first().click();
+        trades++;
+        acted = true;
+        break;
+      }
+      await pause(pages[0], acted ? 120 : 250);
+    }
+    await pages[1].waitForSelector('button:has-text("もう一度遊ぶ")');
+    await shot(pages[1], 'kabu-3-end');
+    assert.ok(trades >= 8, `取引 ${trades}`);
+    assert.match(await pages[0].locator('.log').innerText(), /さんの勝ち/);
+    await pages[0].getByRole('button', { name: 'もう一度遊ぶ' }).click();
+    await pages[1].waitForSelector('text=第1ラウンド');
+  },
 };
 
 try {
