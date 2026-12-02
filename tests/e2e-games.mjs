@@ -1492,6 +1492,37 @@ const scenarios = {
     await pages[0].getByRole('button', { name: 'もう一度遊ぶ' }).click();
     await pages[1].waitForSelector('text=第1ラウンド');
   },
+  async ennichi() {
+    const { pages } = await openGame('縁日めぐり', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    let picks = 0;
+    for (let i = 0; i < 300; i++) {
+      if (await has(pages[0], 'button:has-text("もう一度遊ぶ")')) break;
+      let acted = false;
+      for (const p of pages) {
+        const next = p.locator('button:has-text("次のラウンドへ")');
+        if (await next.count()) {
+          if (picks < 30) await shot(p, 'ennichi-2-result');
+          await next.click(); acted = true; break;
+        }
+        const card = p.locator('.en-hand button.en-card');
+        if (!(await card.count())) continue;
+        if (picks === 4) await shot(p, 'ennichi-1-pick');
+        await card.first().click();
+        picks++;
+        acted = true;
+      }
+      await pause(pages[0], acted ? 120 : 250);
+    }
+    await pages[1].waitForSelector('button:has-text("もう一度遊ぶ")');
+    await shot(pages[1], 'ennichi-3-end');
+    assert.ok(picks >= 40, `選んだ ${picks}`);
+    assert.match(await pages[0].locator('.log').innerText(), /さんの勝ち/);
+    await pages[0].getByRole('button', { name: 'もう一度遊ぶ' }).click();
+    await pages[1].waitForSelector('text=第1ラウンド');
+  },
 };
 
 try {
