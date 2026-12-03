@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LESSONS } from '../mahjong/lessons.js';
+import { LESSONS, QUIZ_PARTS } from '../mahjong/lessons.js';
 import * as E from '../mahjong/engine.js';
 import { parse, toCounts, fromIndex } from '../mahjong/tiles.js';
 
@@ -154,8 +154,8 @@ test('間違えたボタンには、そのボタンに合った言葉を出す',
   }
 });
 
-test('点数編: 答えは選択肢の中にあり、計算する問題は score.js と一致する', () => {
-  for (const lesson of LESSONS.filter(l => l.part === 'score')) {
+test('点数編・特殊ルール編: 答えは選択肢の中にあり、計算する問題は score.js と一致する', () => {
+  for (const lesson of LESSONS.filter(l => QUIZ_PARTS.includes(l.part))) {
     for (const s of lesson.steps) {
       if (!s.q) continue;
       const a = E.answerOf(lesson, s);
@@ -178,4 +178,15 @@ test('点数編: まちがえた答えは理由つきで断り、正解で次へ
   assert.deepEqual(st.reveal, { hand: 'D', ask: 'fu' }, '正解したら内訳を見せる');
   assert.equal(E.pointsAnswer({ fromOthers: 400, fromDealer: 700 }), '400・700');
   assert.equal(E.pointsAnswer({ all: 2000 }), '2000オール');
+});
+
+test('九種九牌の問題: 么九牌の種類の数が答えと合っている', () => {
+  const r1 = LESSONS.find(l => l.id === 'r1');
+  const yaochu = new Set(['1m', '9m', '1p', '9p', '1s', '9s', '1z', '2z', '3z', '4z', '5z', '6z', '7z']);
+  for (const s of r1.steps.filter(x => x.q && x.show)) {
+    const tiles = parse(s.show);
+    assert.equal(tiles.length, 14, '14枚');
+    const kinds = new Set(tiles.filter(t => yaochu.has(t))).size;
+    assert.equal(s.answer, kinds >= 9 ? 'できる' : 'できない', `${s.show} は ${kinds} 種類`);
+  }
 });
