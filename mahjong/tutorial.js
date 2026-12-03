@@ -1,6 +1,6 @@
 // チュートリアルの画面。進行は engine.js、台本は lessons.js。
 import { h } from '../js/util.js';
-import { LESSONS, PARTS, findLesson } from './lessons.js';
+import { LESSONS, PARTS, QUIZ_PARTS, findLesson } from './lessons.js';
 import * as E from './engine.js';
 import { toCounts, tileName, WIND_NAME, parse, doraFromIndicator } from './tiles.js';
 import { shanten, waits } from './hand.js';
@@ -77,7 +77,7 @@ export function createTutorial(root, { done, onDone, onOpen }) {
     const idx = LESSONS.indexOf(lesson);
     const next = LESSONS[idx + 1];
     const finished = st.phase === 'won' || st.phase === 'done';
-    if (lesson.part === 'score') return quizView(s, next, finished);
+    if (QUIZ_PARTS.includes(lesson.part)) return quizView(s, next, finished);
     return h('div', { class: 'mj-lesson stack' },
       h('div', { class: 'row' },
         h('button', { class: 'btn small ghost', type: 'button', onclick: () => onOpen(null) }, '← レッスン一覧'),
