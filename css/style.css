@@ -1266,3 +1266,12 @@ button.en-card:hover { transform: translateY(-4px); }
 .en-last { margin: 4px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .en-tab { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
 @media (max-width: 480px) { .en-card { width: 56px; height: 74px; } }
+
+/* ハーツ */
+.ht-trick { margin: 8px 0; }
+.ht-played { display: flex; gap: 10px; flex-wrap: wrap; min-height: 90px; align-items: center; justify-content: center; margin-top: 6px; }
+.ht-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.pcard.ht-dim { opacity: 0.45; }
+.pcard.ht-pt { box-shadow: 0 2px 4px rgb(0 0 0 / 0.25), inset 0 -4px 0 #f6a6a0; }
+.ht-lastline { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 6px; }
+.ht-lastline .pcard.mini, .ht-trick ~ div .pcard.mini, .small .pcard.mini { width: 30px; height: 42px; font-size: 0.75rem; vertical-align: middle; }
