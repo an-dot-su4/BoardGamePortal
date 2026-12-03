@@ -35,17 +35,19 @@ const SOU = {
   9: [8, 20, 32].flatMap(y => [7, 15, 23].map((x, k) => [x, y, k === 1 ? RED : GREEN, 9.5])),
 };
 
-function face(tile) {
+// red: 赤ドラ（赤い5）として全部赤で描く
+function face(tile, red = false) {
   const n = Number(tile[0]);
   const suit = tile[1];
   const svg = s('svg', { viewBox: '0 0 30 40', 'aria-hidden': 'true' });
   if (suit === 'm') {
     svg.append(
-      s('text', { x: 15, y: 17, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: INK }, KANJI[n - 1]),
+      s('text', { x: 15, y: 17, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: red ? RED : INK }, KANJI[n - 1]),
       s('text', { x: 15, y: 35, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: RED }, '萬'),
     );
   } else if (suit === 'p') {
-    for (const [x, y, r, col] of PIN[n]) {
+    for (const [x, y, r, c0] of PIN[n]) {
+      const col = red ? RED : c0;
       svg.append(
         s('circle', { cx: x, cy: y, r, fill: col }),
         s('circle', { cx: x, cy: y, r: r * 0.62, fill: '#fffdf5' }),
@@ -62,7 +64,8 @@ function face(tile) {
         s('path', { d: 'M10 30 l-4 7 M15 32 l0 6 M20 30 l4 7', stroke: BLUE, 'stroke-width': 2, 'stroke-linecap': 'round' }),
       );
     } else {
-      for (const [x, y, col, len = 14] of SOU[n]) {
+      for (const [x, y, c0, len = 14] of SOU[n]) {
+        const col = red ? RED : c0;
         svg.append(
           s('rect', { x: x - 2, y: y - len / 2, width: 4, height: len, rx: 2, fill: col }),
           s('line', { x1: x - 2, x2: x + 2, y1: y, y2: y, stroke: '#fffdf5', 'stroke-width': 0.8 }),
@@ -82,12 +85,12 @@ function face(tile) {
 export function tileEl(tile, opts = {}) {
   const cls = ['mj-tile', opts.size ?? 'md', opts.side && 'side', opts.mark && 'mark', opts.dim && 'dim', opts.onclick && 'clickable']
     .filter(Boolean).join(' ');
-  const title = `${tileName(tile)}（${tileYomi(tile)}）`;
+  const title = `${opts.red ? '赤' : ''}${tileName(tile)}（${tileYomi(tile)}）`;
   const el = h(opts.onclick ? 'button' : 'span', {
     class: cls, title, 'aria-label': title, type: opts.onclick ? 'button' : undefined,
     onclick: opts.onclick, dataset: opts.key ? { tile, key: opts.key } : { tile },
   });
-  el.appendChild(face(tile));
+  el.appendChild(face(tile, !!opts.red));
   if (opts.label) return h('span', { class: 'mj-labeled' }, el, h('span', { class: 'mj-label' }, tileName(tile)));
   return el;
 }

@@ -236,3 +236,10 @@ button.mj-tile.side:hover { transform: rotate(-90deg); }
   .mj-ptable th, .mj-ptable td { padding: 3px 2px; }
   .mj-ptable td .tsumo { font-size: 0.64rem; letter-spacing: -0.02em; }
 }
+/* 役一覧 */
+.mj-yaku-toc { gap: 6px; }
+.mj-yaku-list + * , section[id^="yaku-"] { scroll-margin-top: 64px; }
+.mj-yaku.local { border-style: dashed; }
+.mj-dora-examples { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.mj-dora-pair { display: inline-flex; align-items: center; gap: 4px; }
+.mj-yaku-toc a.btn { text-decoration: none; color: var(--text); }
