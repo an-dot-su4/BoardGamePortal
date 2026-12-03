@@ -1523,6 +1523,46 @@ const scenarios = {
     await pages[0].getByRole('button', { name: 'もう一度遊ぶ' }).click();
     await pages[1].waitForSelector('text=第1ラウンド');
   },
+  async hearts() {
+    const { pages } = await openGame('ハーツ', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.locator('select:has(option[value="50"])').selectOption('50');
+      for (let i = 0; i < 2; i++) await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForFunction(() => document.querySelectorAll('#players li').length === 4);
+    });
+    let plays = 0, passes = 0;
+    for (let i = 0; i < 2000; i++) {
+      if (await has(pages[0], 'button:has-text("もう一度遊ぶ")')) break;
+      let acted = false;
+      for (const p of pages) {
+        const next = p.locator('button:has-text("次のディールへ")');
+        if (await next.count()) { await next.click(); acted = true; break; }
+        const give = p.locator('button:has-text("へ渡す")');
+        if (await give.count()) {
+          const cards = p.locator('.hand button.pcard');
+          for (let k = 0; k < 3; k++) await cards.nth(k).click();
+          if (passes === 0) await shot(p, 'hearts-1-pass');
+          await give.click();
+          passes++;
+          acted = true;
+          break;
+        }
+        const card = p.locator('.hand button.pcard:not(.ht-dim)');
+        if (!(await card.count())) continue;
+        if (plays === 6) await shot(p, 'hearts-2-play');
+        await card.first().click();
+        plays++;
+        acted = true;
+        break;
+      }
+      await pause(pages[0], acted ? 60 : 200);
+    }
+    await pages[1].waitForSelector('button:has-text("もう一度遊ぶ")');
+    await shot(pages[1], 'hearts-3-end');
+    assert.ok(plays > 20 && passes >= 2, `出した ${plays}・渡した ${passes}`);
+    assert.match(await pages[0].locator('.log').innerText(), /さんの勝ち/);
+    await pages[0].getByRole('button', { name: 'もう一度遊ぶ' }).click();
+    await pages[1].waitForSelector('text=第1ディール');
+  },
 };
 
 try {
