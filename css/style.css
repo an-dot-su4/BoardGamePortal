@@ -1275,3 +1275,23 @@ button.en-card:hover { transform: translateY(-4px); }
 .pcard.ht-pt { box-shadow: 0 2px 4px rgb(0 0 0 / 0.25), inset 0 -4px 0 #f6a6a0; }
 .ht-lastline { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 6px; }
 .ht-lastline .pcard.mini, .ht-trick ~ div .pcard.mini, .small .pcard.mini { width: 30px; height: 42px; font-size: 0.75rem; vertical-align: middle; }
+
+/* さいころマス目 */
+.ms-roll { display: flex; align-items: center; gap: 12px; justify-content: center; font-size: 1.1rem; }
+.ms-dice { font-size: 2.6rem; line-height: 1; color: #fff; letter-spacing: 4px; }
+.ms-sum { font-size: 1.8rem; color: #ffd36b; }
+.ms-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(62px, auto); gap: 4px; max-width: 380px; margin: 6px 0; align-items: center; }
+.ms-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: rgb(0 0 0 / 0.2); border: 2px dashed rgb(255 255 255 / 0.25); color: #fff; font-weight: 800; font-size: 1.3rem; padding: 0; }
+.ms-cell.filled { background: #fffaf0; color: #2b2b2b; border: 2px solid rgb(0 0 0 / 0.15); }
+.ms-cell.can { cursor: pointer; border-color: #ffd36b; }
+.ms-cell.can:hover { background: rgb(255 211 107 / 0.35); }
+.ms-cell.last { box-shadow: 0 0 0 3px #ffd36b; }
+.ms-tag { font-size: 0.7rem; text-align: center; opacity: 0.55; white-space: nowrap; }
+.ms-tag.on { opacity: 1; color: #ffd36b; font-weight: 800; }
+.ms-total { font-weight: 900; font-size: 1.1rem; text-align: center; color: #ffd36b; }
+.ms-others { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+.ms-other { width: 170px; }
+.ms-grid.mini { grid-template-columns: repeat(5, minmax(0, 1fr)) 22px; gap: 2px; max-width: 170px; }
+.ms-grid.mini .ms-cell { font-size: 0.75rem; border-radius: 3px; border-width: 1px; }
+.ms-grid.mini .ms-cell.last { box-shadow: 0 0 0 2px #ffd36b; }
+.ms-grid.mini .ms-tag, .ms-grid.mini .ms-total { font-size: 0.7rem; }
