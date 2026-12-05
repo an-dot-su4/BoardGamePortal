@@ -1589,6 +1589,41 @@ const scenarios = {
     await pages[0].getByRole('button', { name: 'もう一回' }).click();
     await pages[1].waitForSelector('text=第2回');
   },
+  async nawabari() {
+    const { pages } = await openGame('なわばり争奪', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    let plans = 0;
+    for (let i = 0; i < 300; i++) {
+      if (await has(pages[0], 'button:has-text("もう一度遊ぶ")')) break;
+      let acted = false;
+      for (const [k, p] of pages.entries()) {
+        const next = p.locator('button:has-text("次のラウンドへ")');
+        if (await next.count()) {
+          if (plans <= 2) await shot(p, 'nawabari-2-result');
+          await next.click(); acted = true; break;
+        }
+        const done = p.locator('button:has-text("これで決める"), button:has-text("今回は兵を出さない")');
+        if (!(await done.count())) continue;
+        // あきは2か所に4人ずつ、はるは3か所に2人ずつ
+        const plus = p.locator('.nw-land button:has-text("＋")');
+        const targets = k === 0 ? [0, 0, 0, 0, 2, 2, 2, 2] : [1, 1, 3, 3, 4, 4];
+        for (const t of targets) if (!(await plus.nth(t).isDisabled())) await plus.nth(t).click();
+        if (plans === 0) await shot(p, 'nawabari-1-plan');
+        await done.first().click();
+        plans++;
+        acted = true;
+      }
+      await pause(pages[0], acted ? 100 : 250);
+    }
+    await pages[1].waitForSelector('button:has-text("もう一度遊ぶ")');
+    await shot(pages[1], 'nawabari-3-end');
+    assert.equal(plans, 10, `決めた ${plans}`);
+    assert.match(await pages[0].locator('.log').innerText(), /さんの勝ち/);
+    await pages[0].getByRole('button', { name: 'もう一度遊ぶ' }).click();
+    await pages[1].waitForSelector('text=第1ラウンド');
+  },
 };
 
 try {
