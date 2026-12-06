@@ -1624,6 +1624,38 @@ const scenarios = {
     await pages[0].getByRole('button', { name: 'もう一度遊ぶ' }).click();
     await pages[1].waitForSelector('text=第1ラウンド');
   },
+  async ludo() {
+    const { pages } = await openGame('ルドー', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.locator('select:has(option[value="4"])').selectOption('2');
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    let rolls = 0, moves = 0;
+    for (let i = 0; i < 3000; i++) {
+      if (await has(pages[0], 'button:has-text("もう一度遊ぶ")')) break;
+      let acted = false;
+      for (const p of pages) {
+        const roll = p.locator('button:has-text("サイコロを振る")');
+        if (await roll.count()) { await roll.click(); rolls++; acted = true; break; }
+        // 盤の光っているコマ（ときどき下のボタン）を押す
+        const cell = p.locator('.ld-board button.ld-cell.can');
+        if (await cell.count()) {
+          if (moves === 3) await shot(p, 'ludo-1-move');
+          if (moves % 2) await p.locator('.ld-picks button').last().click(); else await cell.last().click();
+          moves++;
+          acted = true;
+          break;
+        }
+      }
+      await pause(pages[0], acted ? 50 : 150);
+    }
+    await pages[1].waitForSelector('button:has-text("もう一度遊ぶ")');
+    await shot(pages[1], 'ludo-2-end');
+    assert.ok(moves > 10, `動かした ${moves}・振った ${rolls}`);
+    assert.match(await pages[0].locator('.log').innerText(), /さんの勝ち/);
+    await pages[0].getByRole('button', { name: 'もう一度遊ぶ' }).click();
+    await pages[1].waitForFunction(() => !document.querySelector('.result-box'));
+  },
 };
 
 try {
