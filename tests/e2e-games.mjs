@@ -1656,6 +1656,36 @@ const scenarios = {
     await pages[0].getByRole('button', { name: 'もう一度遊ぶ' }).click();
     await pages[1].waitForFunction(() => !document.querySelector('.result-box'));
   },
+  async hebi() {
+    const { pages } = await openGame('のびのびヘビ', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    let moves = 0;
+    for (let i = 0; i < 600; i++) {
+      if (await has(pages[0], 'button:has-text("もう一戦")')) break;
+      let acted = false;
+      for (const p of pages) {
+        const cell = p.locator('.hb-board button.hb-cell.can');
+        if (!(await cell.count())) continue;
+        if (moves === 6) await shot(p, 'hebi-1-move');
+        // 盤のマス・矢印ボタン・キーボードを順に使う
+        if (moves % 3 === 0) await cell.first().click();
+        else if (moves % 3 === 1) await p.locator('.hb-pad button:not([disabled])').first().click();
+        else await p.keyboard.press({ up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' }[await cell.last().getAttribute('data-dir')]);
+        moves++;
+        acted = true;
+        break;
+      }
+      await pause(pages[0], acted ? 80 : 200);
+    }
+    await pages[1].waitForSelector('button:has-text("もう一戦")');
+    await shot(pages[1], 'hebi-2-end');
+    assert.ok(moves > 5, `伸ばした ${moves}`);
+    assert.match(await pages[0].locator('.log').innerText(), /さんの勝ち|脱落/);
+    await pages[0].getByRole('button', { name: 'もう一戦' }).click();
+    await pages[1].waitForSelector('text=第2戦');
+  },
 };
 
 try {
