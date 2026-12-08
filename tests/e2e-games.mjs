@@ -1686,6 +1686,40 @@ const scenarios = {
     await pages[0].getByRole('button', { name: 'もう一戦' }).click();
     await pages[1].waitForSelector('text=第2戦');
   },
+  async kifu() {
+    const { pages } = await openGame('お祭りの寄付あつめ', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    let gives = 0;
+    for (let i = 0; i < 300; i++) {
+      if (await has(pages[0], 'button:has-text("もう一度遊ぶ")')) break;
+      let acted = false;
+      for (const [k, p] of pages.entries()) {
+        const next = p.locator('button:has-text("次のラウンドへ")');
+        if (await next.count()) {
+          if (gives <= 2) await shot(p, 'kifu-2-result');
+          await next.click(); acted = true; break;
+        }
+        const plus = p.locator('.kf-amount button:has-text("＋")');
+        if (!(await plus.count())) continue;
+        // あきは毎回3枚（＋ボタン）、はるは毎回2枚（スライダー）
+        if (k === 0) for (let t = 0; t < 3; t++) await plus.click();
+        else await p.locator('.kf-range').fill('2');
+        if (gives === 0) await shot(p, 'kifu-1-give');
+        await p.locator('.kf-give button.primary').click();
+        gives++;
+        acted = true;
+      }
+      await pause(pages[0], acted ? 100 : 250);
+    }
+    await pages[1].waitForSelector('button:has-text("もう一度遊ぶ")');
+    await shot(pages[1], 'kifu-3-end');
+    assert.equal(gives, 12, `寄付 ${gives}`);
+    assert.match(await pages[0].locator('.log').innerText(), /大成功|中止/);
+    await pages[0].getByRole('button', { name: 'もう一度遊ぶ' }).click();
+    await pages[1].waitForSelector('text=第1ラウンド');
+  },
 };
 
 try {

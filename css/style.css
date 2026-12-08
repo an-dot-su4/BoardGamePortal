@@ -1349,3 +1349,19 @@ button.en-card:hover { transform: translateY(-4px); }
 .hb-up { grid-area: up; } .hb-down { grid-area: down; } .hb-left { grid-area: left; } .hb-right { grid-area: right; }
 .hb-dot { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
 .seat.hb-dead { opacity: 0.55; }
+
+/* お祭りの寄付あつめ */
+.kf-fund { margin: 6px 0; display: grid; gap: 6px; }
+.kf-bar { height: 16px; border-radius: 8px; background: rgb(0 0 0 / 0.3); overflow: hidden; }
+.kf-fill { height: 100%; background: linear-gradient(90deg, #ffb347, #ffd36b); transition: width 0.4s; }
+.kf-fill.ok { background: linear-gradient(90deg, #6fd18a, #a8f0b8); }
+.kf-gave { color: #ffb4a8; }
+.seat.kf-stingy { opacity: 0.6; }
+.kf-give { display: grid; gap: 6px; }
+.kf-amount { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.kf-n { font-size: 1.6rem; min-width: 80px; text-align: center; color: #ffd36b; }
+.kf-range { width: 100%; }
+.kf-hist { margin-top: 10px; overflow-x: auto; }
+.kf-table { border-collapse: collapse; margin-top: 4px; }
+.kf-table th, .kf-table td { padding: 2px 8px; border-bottom: 1px solid rgb(255 255 255 / 0.12); text-align: center; }
+.kf-table tr th:first-child { text-align: left; white-space: nowrap; }
