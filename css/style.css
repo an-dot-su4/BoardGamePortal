@@ -1365,3 +1365,19 @@ button.en-card:hover { transform: translateY(-4px); }
 .kf-table { border-collapse: collapse; margin-top: 4px; }
 .kf-table th, .kf-table td { padding: 2px 8px; border-bottom: 1px solid rgb(255 255 255 / 0.12); text-align: center; }
 .kf-table tr th:first-child { text-align: left; white-space: nowrap; }
+
+/* いろはかるた */
+.kr-read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-height: 64px; }
+.kr-text { font-size: 1.5rem; font-weight: 800; letter-spacing: 0.08em; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; }
+.kr-ans { font-size: 1.3rem; font-weight: 800; color: #ffd36b; }
+.kr-field { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; margin: 8px 0; }
+.kr-card { aspect-ratio: 3 / 4; border-radius: 6px; background: #fffaf0; color: #b0302a; border: 3px solid #2f6b3d; display: flex; align-items: center; justify-content: center; font-size: 1.9rem; font-weight: 900; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; padding: 0; box-shadow: 0 2px 4px rgb(0 0 0 / 0.3); }
+.kr-card span { display: flex; align-items: center; justify-content: center; width: 70%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #b0302a; }
+button.kr-card { cursor: pointer; }
+button.kr-card:hover { transform: translateY(-2px); }
+.kr-card.empty { background: transparent; border: 2px dashed rgb(255 255 255 / 0.15); box-shadow: none; }
+.kr-card.hit { outline: 4px solid #ffd36b; }
+.kr-locked { color: #ffb4a8; }
+.kr-miss { color: #ffb4a8; }
+.seat.kr-out { opacity: 0.6; }
+@media (max-width: 480px) { .kr-field { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; } .kr-card { font-size: 1.5rem; } .kr-text { font-size: 1.2rem; } }
