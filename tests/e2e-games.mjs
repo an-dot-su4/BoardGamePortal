@@ -9,6 +9,7 @@ import { GAMES } from '../games/registry.js';
 import * as SB from '../games/sevenbridge/logic.js';
 import * as TB from '../games/tobikoe/logic.js';
 import * as NP from '../games/nanpure/logic.js';
+import { CARDS as KR_CARDS } from '../games/karuta/cards.js';
 
 const PORT = 8138;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -1719,6 +1720,56 @@ const scenarios = {
     assert.match(await pages[0].locator('.log').innerText(), /大成功|中止/);
     await pages[0].getByRole('button', { name: 'もう一度遊ぶ' }).click();
     await pages[1].waitForSelector('text=第1ラウンド');
+  },
+  async karuta() {
+    const { pages } = await openGame('いろはかるた', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.locator('select:has(option[value="12"])').selectOption('12');
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    // 読み札の答え（最初の音）は、札の文字と読み札の対応表から引く
+    const answerOf = text => KR_CARDS.find(c => c.text === text)?.kana;
+    let grabs = 0, misses = 0;
+    for (let i = 0; i < 600; i++) {
+      if (await has(pages[0], 'button:has-text("もう一回")')) break;
+      let acted = false;
+      for (const k of grabs % 2 ? [1, 0] : [0, 1]) {
+        const p = pages[k];
+        const next = p.locator('button:has-text("次の札へ")');
+        if (await next.count()) { await next.click(); acted = true; break; }
+        if (!(await has(p, 'button.kr-card'))) continue;
+        const text = await p.evaluate(() => document.querySelector('.kr-text')?.textContent);
+        // 1文字出たら取りにいく（はるは1回だけわざとお手つき）
+        if (!text) continue;
+        const full = KR_CARDS.find(c => c.text.startsWith(text))?.text ?? '';
+        const ans = answerOf(full);
+        if (k === 1 && misses === 0) {
+          await p.locator(`button.kr-card:not([data-kana="${ans}"])`).first().click();
+          misses++;
+          await pause(p, 300);
+          await shot(p, 'karuta-2-miss');
+          acted = true;
+          break;
+        }
+        const btn = p.locator(`button.kr-card[data-kana="${ans}"]`);
+        if (await btn.count()) {
+          if (grabs === 1) await shot(p, 'karuta-1-read');
+          await btn.click();
+          grabs++;
+          acted = true;
+          break;
+        }
+      }
+      await pause(pages[0], acted ? 150 : 200);
+    }
+    await pages[1].waitForSelector('button:has-text("もう一回")');
+    await shot(pages[1], 'karuta-3-end');
+    assert.ok(grabs > 2, `取りにいった ${grabs}`);
+    assert.equal(misses, 1, 'お手つきを1回通る');
+    assert.match(await pages[0].locator('.log').innerText(), /さんの勝ち/);
+    assert.match(await pages[0].locator('.log').innerText() + (await pages[0].locator('.result-box').innerText()), /お手つき1/);
+    await pages[0].getByRole('button', { name: 'もう一回' }).click();
+    await pages[1].waitForSelector('text=第2回');
   },
 };
 
