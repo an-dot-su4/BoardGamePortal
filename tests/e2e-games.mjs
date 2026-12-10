@@ -1771,6 +1771,44 @@ const scenarios = {
     await pages[0].getByRole('button', { name: 'もう一回' }).click();
     await pages[1].waitForSelector('text=第2回');
   },
+  async doubt() {
+    const { pages } = await openGame('ダウト', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    let plays = 0, doubts = 0;
+    for (let i = 0; i < 1500; i++) {
+      if (await has(pages[0], 'button:has-text("もう一戦")')) break;
+      let acted = false;
+      for (const p of pages) {
+        // ときどきダウト
+        const dbt = p.locator('button.dt-doubt');
+        if ((await dbt.count()) && (plays % 5 === 2) && doubts < 6) {
+          await dbt.click(); doubts++;
+          await pause(p, 200);
+          if (doubts === 1) await shot(p, 'doubt-2-reveal');
+          acted = true; break;
+        }
+        const cards = p.locator('.hand button.pcard');
+        if (!(await cards.count())) continue;
+        // 言う数字の札があればそれを、なければ1枚うそ
+        const match = p.locator('.hand button.pcard.dt-match');
+        if (await match.count()) await match.first().click(); else await cards.first().click();
+        if (plays === 3) await shot(p, 'doubt-1-play');
+        await p.locator('.game-actions button.primary').click();
+        plays++;
+        acted = true;
+        break;
+      }
+      await pause(pages[0], acted ? 80 : 200);
+    }
+    await pages[1].waitForSelector('button:has-text("もう一戦")');
+    await shot(pages[1], 'doubt-3-end');
+    assert.ok(plays > 5 && doubts >= 1, `出した ${plays}・ダウト ${doubts}`);
+    assert.match(await pages[0].locator('.log').innerText(), /勝ち！/);
+    await pages[0].getByRole('button', { name: 'もう一戦' }).click();
+    await pages[1].waitForSelector('text=第2戦');
+  },
 };
 
 try {
