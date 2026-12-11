@@ -1809,6 +1809,33 @@ const scenarios = {
     await pages[0].getByRole('button', { name: 'もう一戦' }).click();
     await pages[1].waitForSelector('text=第2戦');
   },
+  async reversi() {
+    const { pages } = await openGame('リバーシ', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    let moves = 0;
+    for (let i = 0; i < 400; i++) {
+      if (await has(pages[0], 'button:has-text("もう一局")')) break;
+      let acted = false;
+      for (const p of pages) {
+        const cell = p.locator('.rv-board button.rv-cell.can');
+        if (!(await cell.count())) continue;
+        if (moves === 4) { await cell.first().hover(); await shot(p, 'reversi-1-play'); }
+        await cell.nth(moves % (await cell.count())).click();
+        moves++;
+        acted = true;
+        break;
+      }
+      await pause(pages[0], acted ? 80 : 200);
+    }
+    await pages[1].waitForSelector('button:has-text("もう一局")');
+    await shot(pages[1], 'reversi-2-end');
+    assert.ok(moves > 10, `置いた ${moves}`);
+    assert.match(await pages[0].locator('.log').innerText(), /さんの勝ち/);
+    await pages[0].getByRole('button', { name: 'もう一局' }).click();
+    await pages[1].waitForSelector('text=第2局');
+  },
 };
 
 try {
