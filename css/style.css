@@ -1410,3 +1410,17 @@ button.kr-card:hover { transform: translateY(-2px); }
 .rv-cell.preview .rv-disc { outline: 3px solid #ffd36b; }
 .rv-dot { width: 26%; aspect-ratio: 1; border-radius: 50%; opacity: 0.55; }
 .rv-mini { display: inline-block; width: 0.85em; height: 0.85em; border-radius: 50%; border: 1px solid; margin-right: 4px; vertical-align: -1px; }
+
+/* おぼえてリレー */
+.ob-pads { display: grid; gap: 10px; max-width: 360px; margin: 10px auto; }
+.ob-pad { aspect-ratio: 1.3; border-radius: 16px; border: 4px solid rgb(0 0 0 / 0.35); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; filter: brightness(0.55) saturate(0.8); transition: filter 0.08s, transform 0.08s; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.6); }
+button.ob-pad { cursor: pointer; filter: brightness(0.8); }
+button.ob-pad:hover { filter: brightness(0.95); }
+.ob-pad.on { filter: brightness(1.25) saturate(1.2); transform: scale(1.05); box-shadow: 0 0 24px var(--c); border-color: #fff; }
+.ob-icon { font-size: 2rem; line-height: 1; }
+.ob-name { font-weight: 800; font-size: 0.85rem; }
+.ob-dots { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin: 6px 0; }
+.ob-dot { width: 16px; height: 16px; border-radius: 50%; background: rgb(255 255 255 / 0.18); border: 2px solid rgb(255 255 255 / 0.3); }
+.ob-dot.now { border-color: #ffd36b; box-shadow: 0 0 0 2px #ffd36b; }
+.ob-miss { color: #ffb4a8; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .ob-pad { transition: none; } .ob-pad.on { transform: none; } }

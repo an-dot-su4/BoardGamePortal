@@ -1836,6 +1836,52 @@ const scenarios = {
     await pages[0].getByRole('button', { name: 'もう一局' }).click();
     await pages[1].waitForSelector('text=第2局');
   },
+  async oboete() {
+    const { pages } = await openGame('おぼえてリレー', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    let pressed = 0, rounds = 0, missed = false, sawLight = false;
+    while (rounds < 3) {
+      // 「覚えた！」が押せる = 見る時間で、最初の再生が終わったところ
+      for (const p of pages) await p.waitForSelector('button:has-text("覚えた！"):not([disabled])');
+      const pats = await Promise.all(pages.map(p => p.locator('.ob-dots').getAttribute('data-pattern')));
+      assert.equal(pats[0], pats[1], '2人に同じ並び');
+      const pattern = pats[0].split(',').map(Number);
+      if (!sawLight) {
+        // 「もう一度見る」でボタンが光る
+        await pages[0].getByRole('button', { name: '🔁 もう一度見る' }).click();
+        await pages[0].waitForSelector('.ob-pad.on');
+        await shot(pages[0], 'oboete-1-show');
+        sawLight = true;
+        await pages[0].waitForSelector('button:has-text("覚えた！"):not([disabled])');
+      }
+      for (const p of pages) await p.getByRole('button', { name: '覚えた！' }).click();
+      // 答える時間: 自分の番なら押す（2回目の回で1回だけわざとまちがえる）
+      for (let k = 0; k < 200; k++) {
+        let acted = false;
+        for (const p of pages) {
+          const pad = p.locator('button.ob-pad');
+          if (!(await pad.count())) continue;
+          const pos = await p.locator('.ob-dot.done').count();
+          const wrong = !missed && rounds === 1;
+          await p.locator(`button.ob-pad[data-color="${wrong ? (pattern[pos] + 1) % 4 : pattern[pos]}"]`).click();
+          if (wrong) { missed = true; await pause(p, 300); await shot(p, 'oboete-2-miss'); }
+          pressed++;
+          acted = true;
+          break;
+        }
+        if (await has(pages[0], 'button:has-text("覚えた")') && await has(pages[1], 'button:has-text("覚えた")')) break;
+        await pause(pages[0], acted ? 80 : 150);
+      }
+      rounds++;
+    }
+    assert.ok(pressed >= 6, `押した ${pressed}`);
+    assert.ok(missed, 'まちがいを1回通る');
+    const text = await pages[0].locator('.log').innerText();
+    assert.match(text, /クリア/);
+    assert.match(text, /まちがえた/);
+  },
 };
 
 try {
