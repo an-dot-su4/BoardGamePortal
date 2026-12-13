@@ -10,6 +10,7 @@ import * as SB from '../games/sevenbridge/logic.js';
 import * as TB from '../games/tobikoe/logic.js';
 import * as NP from '../games/nanpure/logic.js';
 import { CARDS as KR_CARDS } from '../games/karuta/cards.js';
+import * as M10 from '../games/make10/logic.js';
 
 const PORT = 8138;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -1881,6 +1882,46 @@ const scenarios = {
     const text = await pages[0].locator('.log').innerText();
     assert.match(text, /クリア/);
     assert.match(text, /まちがえた/);
+  },
+  async make10() {
+    const { pages } = await openGame('10をつくれ！', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.locator('select:has(option[value="15"])').selectOption('5');
+      await host.locator('select:has(option[value="slow"])').selectOption('slow');
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    const [aki, haru] = pages;
+    let answered = 0, missed = false;
+    for (let i = 0; i < 300; i++) {
+      if (await has(aki, 'button:has-text("もう一回")')) break;
+      const next = aki.locator('button:has-text("次の問題へ"), button:has-text("結果を見る")');
+      if (await next.count()) { await next.first().click(); await pause(aki, 150); continue; }
+      if (!(await has(aki, '.m10-pad'))) { await pause(aki, 150); continue; }
+      const nums = (await aki.locator('.m10-num').allInnerTexts()).map(Number);
+      if (!missed) {
+        // はるは数字を全部足しただけの式（たいてい10にならない）で、お休みになる
+        for (let k = 0; k < 4; k++) {
+          await haru.locator(`.m10-num[data-i="${k}"]`).click();
+          if (k < 3) await haru.locator('.m10-ops button[data-op="+"]').click();
+        }
+        const sum = nums.reduce((a, b) => a + b, 0);
+        await haru.getByRole('button', { name: 'これで答える' }).click();
+        if (sum !== 10) { await haru.waitForSelector('.m10-out'); missed = true; await shot(haru, 'make10-2-miss'); }
+      }
+      // あきは解き方で式を作り、キーボードで入力する
+      const sol = M10.solve(nums).replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+      await aki.locator('.m10-expr').click();
+      for (const ch of sol) await aki.keyboard.press(ch === '*' ? '*' : ch);
+      if (answered === 0) await shot(aki, 'make10-1-solve');
+      if (await has(aki, '.m10-pad')) { await aki.keyboard.press('Enter'); answered++; }
+      await pause(aki, 200);
+    }
+    await haru.waitForSelector('button:has-text("もう一回")');
+    await shot(haru, 'make10-3-end');
+    assert.ok(answered >= 3, `答えた ${answered}`);
+    assert.match(await aki.locator('.log').innerText(), /さんの勝ち/);
+    await aki.getByRole('button', { name: 'もう一回' }).click();
+    await haru.waitForSelector('text=第1問');
   },
 };
 
