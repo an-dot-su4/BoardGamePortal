@@ -1424,3 +1424,19 @@ button.ob-pad:hover { filter: brightness(0.95); }
 .ob-dot.now { border-color: #ffd36b; box-shadow: 0 0 0 2px #ffd36b; }
 .ob-miss { color: #ffb4a8; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .ob-pad { transition: none; } .ob-pad.on { transform: none; } }
+
+/* 10をつくれ！ */
+.m10-nums { display: flex; gap: 10px; justify-content: center; margin: 10px 0; }
+.m10-num { width: 64px; height: 76px; border-radius: 12px; background: #fffaf0; color: #222; font-size: 2.4rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 3px solid #2f6b3d; box-shadow: 0 3px 5px rgb(0 0 0 / 0.3); padding: 0; }
+button.m10-num { cursor: pointer; }
+.m10-num.used { opacity: 0.3; }
+.m10-pad { display: grid; gap: 8px; }
+.m10-expr { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgb(0 0 0 / 0.25); border-radius: 8px; padding: 6px 12px; font-size: 1.6rem; font-weight: 800; letter-spacing: 0.05em; overflow-wrap: anywhere; }
+.m10-pre { font-size: 1.1rem; opacity: 0.75; white-space: nowrap; }
+.m10-pre.ten { color: #8fe3a0; opacity: 1; }
+.m10-ops { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.m10-ops .btn { font-size: 1.3rem; font-weight: 900; padding: 8px 0; }
+.m10-ans { font-size: 1.6rem; font-weight: 900; color: #ffd36b; margin-bottom: 6px; }
+.m10-out { color: #ffb4a8; }
+.seat.m10-dim { opacity: 0.6; }
+@media (max-width: 480px) { .m10-num { width: 56px; height: 66px; font-size: 2rem; } }
