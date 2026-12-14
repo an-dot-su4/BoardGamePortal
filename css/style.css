@@ -1440,3 +1440,16 @@ button.m10-num { cursor: pointer; }
 .m10-out { color: #ffb4a8; }
 .seat.m10-dim { opacity: 0.6; }
 @media (max-width: 480px) { .m10-num { width: 56px; height: 66px; font-size: 2rem; } }
+
+/* ゴーフィッシュ */
+.gf-seat { text-align: left; font: inherit; color: inherit; }
+button.gf-seat { cursor: pointer; }
+.seat.pick { border-style: dashed; }
+.seat.chosen { border-color: #ffd36b; border-style: solid; background: rgb(255 211 107 / 0.22); }
+.gf-books { display: flex; flex-wrap: wrap; gap: 2px; margin: 2px 0; }
+.gf-book { font-size: 0.7rem; font-weight: 800; background: #fffaf0; color: #333; border-radius: 3px; padding: 0 4px; }
+.gf-last { margin: 8px 0; display: grid; gap: 4px; }
+.gf-last.hit { background: rgb(120 220 150 / 0.18); }
+.gf-last.miss { background: rgb(120 180 255 / 0.15); }
+.gf-rank { font-size: 1.3rem; color: #ffd36b; }
+.gf-answer { font-weight: 800; }
