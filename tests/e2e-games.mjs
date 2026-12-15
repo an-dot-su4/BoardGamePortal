@@ -1954,6 +1954,37 @@ const scenarios = {
     await pages[0].getByRole('button', { name: 'もう一戦' }).click();
     await pages[1].waitForSelector('text=第2戦');
   },
+  async uoichi() {
+    const { pages } = await openGame('朝の魚市場', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    let bids = 0, passes = 0;
+    for (let i = 0; i < 800; i++) {
+      if (await has(pages[0], 'button:has-text("もう一回")')) break;
+      let acted = false;
+      for (const [k, p] of pages.entries()) {
+        const pass = p.locator('button.uo-pass');
+        if (!(await pass.count())) continue;
+        // あきはよく競る（高くなりすぎたらおりる）、はるは +2 を1回だけつけて、あとはおりる
+        const high = Number((await p.locator('.uo-high').innerText()).match(/(\d+)文/)?.[1] ?? 0);
+        const raise = p.locator('.game-actions button:not(.uo-pass):not([disabled])');
+        if (bids === 1) await shot(p, 'uoichi-1-bid');
+        if ((k === 0 ? high < 6 : bids % 4 === 0) && (await raise.count())) { await raise.first().click(); bids++; }
+        else { await pass.click(); passes++; }
+        acted = true;
+        break;
+      }
+      await pause(pages[0], acted ? 80 : 200);
+    }
+    await pages[1].waitForSelector('button:has-text("もう一回")');
+    await shot(pages[1], 'uoichi-2-end');
+    assert.ok(bids > 3 && passes > 3, `値上げ ${bids}・おりた ${passes}`);
+    assert.match(await pages[0].locator('.log').innerText(), /落札/);
+    assert.match(await pages[0].locator('.log').innerText(), /勝ち！/);
+    await pages[0].getByRole('button', { name: 'もう一回' }).click();
+    await pages[1].waitForSelector('text=第2回の市');
+  },
 };
 
 try {
