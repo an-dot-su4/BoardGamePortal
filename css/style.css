@@ -1453,3 +1453,19 @@ button.gf-seat { cursor: pointer; }
 .gf-last.miss { background: rgb(120 180 255 / 0.15); }
 .gf-rank { font-size: 1.3rem; color: #ffd36b; }
 .gf-answer { font-weight: 800; }
+
+/* 朝の魚市場 */
+.uo-lot { display: flex; gap: 14px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+.uo-box { width: 92px; height: 92px; border-radius: 10px; background: linear-gradient(#f5ecd6, #e2cfa3); border: 3px solid #8a6a3a; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #4a3518; }
+.uo-icon { font-size: 2.4rem; line-height: 1; }
+.uo-info { display: grid; gap: 4px; flex: 1 1 180px; }
+.uo-high { font-size: 1.2rem; font-weight: 900; color: #ffd36b; }
+.btn.uo-pass { background: #ffb4a8; color: #4a1010; }
+.uo-table-wrap { overflow-x: auto; }
+.uo-table { width: 100%; border-collapse: collapse; text-align: center; }
+.uo-table th, .uo-table td { padding: 4px 3px; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+.uo-table tbody th { text-align: left; white-space: nowrap; }
+.uo-table tr.me th { color: #ffd36b; }
+.uo-table tr.turn { background: rgb(255 211 107 / 0.12); }
+.uo-table td.has { font-weight: 800; }
+.uo-score { font-weight: 900; color: #ffd36b; }
