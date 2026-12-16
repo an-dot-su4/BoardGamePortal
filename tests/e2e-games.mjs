@@ -1985,6 +1985,56 @@ const scenarios = {
     await pages[0].getByRole('button', { name: 'もう一回' }).click();
     await pages[1].waitForSelector('text=第2回の市');
   },
+  async kaisen() {
+    const { pages } = await openGame('海戦ゲーム', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    // 船を並べる: あきは並べ直してからOK、はるはそのままOK
+    await pages[0].waitForSelector('button:has-text("これでOK")');
+    await pages[0].getByRole('button', { name: '🔀 並べ直す' }).click();
+    await pause(pages[0], 150);
+    await shot(pages[0], 'kaisen-1-place');
+    assert.equal(await pages[0].locator('.ks-mine .ks-cell.ks-ship').count(), 11);
+    await pages[0].getByRole('button', { name: 'これでOK' }).click();
+    await pages[1].getByRole('button', { name: 'これでOK' }).click();
+    await pages[0].waitForSelector('.ks-tabs');
+    let fired = 0, shotMid = false;
+    for (let i = 0; i < 1500; i++) {
+      if (await has(pages[0], 'button:has-text("もう一回")')) break;
+      let acted = false;
+      for (const p of pages) {
+        const cells = p.locator('.ks-target .ks-cell.can');
+        const n = await cells.count();
+        if (!n) continue;
+        // 命中した印のとなりを優先して撃つ（なければ適当に）
+        const idx = await p.evaluate(() => {
+          const all = [...document.querySelectorAll('.ks-target .ks-cell')];
+          const hit = all.map((el, i) => (el.classList.contains('ks-h') ? i : -1)).filter(i => i >= 0);
+          for (const i of hit) for (const d of [-1, 1, -7, 7]) {
+            const j = i + d;
+            if (all[j]?.classList.contains('can') && (Math.abs(d) === 7 || Math.floor(j / 7) === Math.floor(i / 7))) return Number(all[j].dataset.cell);
+          }
+          const can = all.filter(el => el.classList.contains('can'));
+          return Number(can[Math.floor(Math.random() * can.length)].dataset.cell);
+        });
+        await p.locator(`.ks-target .ks-cell[data-cell="${idx}"]`).click();
+        fired++;
+        if (!shotMid && fired >= 12) { await pause(p, 150); await shot(p, 'kaisen-2-play'); shotMid = true; }
+        acted = true;
+        break;
+      }
+      await pause(pages[0], acted ? 60 : 200);
+    }
+    await pages[1].waitForSelector('button:has-text("もう一回")');
+    await shot(pages[1], 'kaisen-3-end');
+    assert.ok(fired > 10, `撃った ${fired}`);
+    const logText = await pages[0].locator('.log').innerText();
+    assert.match(logText, /撃沈/);
+    assert.match(logText, /勝ち！/);
+    await pages[0].getByRole('button', { name: 'もう一回' }).click();
+    await pages[1].waitForSelector('text=第2戦');
+  },
 };
 
 try {
