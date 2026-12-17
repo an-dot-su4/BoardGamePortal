@@ -2035,6 +2035,47 @@ const scenarios = {
     await pages[0].getByRole('button', { name: 'もう一回' }).click();
     await pages[1].waitForSelector('text=第2戦');
   },
+  async itsudoko() {
+    const { pages } = await openGame('いつどこで作文', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    const [aki, haru] = pages;
+    for (let round = 1; round <= 3; round++) {
+      await aki.waitForSelector('.id-form');
+      await haru.waitForSelector('.id-form');
+      // あきは手で書く。途中で状態が届いても書きかけが消えないこと
+      await aki.fill('.id-form input[name="when"]', `${round}回目の朝`);
+      for (const b of await haru.locator('.id-omakase').all()) await b.click();
+      if (round === 1) await shot(haru, 'itsudoko-1-write');
+      await haru.getByRole('button', { name: 'これで出す' }).click();
+      await aki.waitForSelector('.seat:has-text("はる") >> text=書いた');
+      assert.equal(await aki.inputValue('.id-form input[name="when"]'), `${round}回目の朝`);
+      await aki.fill('.id-form input[name="where"]', '体育館で');
+      await aki.fill('.id-form input[name="who"]', 'しろくまが');
+      await aki.getByRole('button', { name: 'これで出す' }).click();
+      await aki.fill('.id-form input[name="what"]', 'スキップした');
+      await aki.getByRole('button', { name: 'これで出す' }).click();
+      // 投票
+      for (const p of pages) {
+        await p.waitForSelector('button.id-sentence');
+        await p.locator('button.id-sentence').nth(round % 3).click();
+        if (round === 1 && p === aki) await shot(aki, 'itsudoko-2-vote');
+        await p.getByRole('button', { name: 'この文に投票' }).click();
+      }
+      await aki.waitForSelector('text=結果');
+      const text = await aki.locator('.id-list').innerText();
+      assert.match(text, new RegExp(`${round}回目の朝`));
+      assert.match(text, /票/);
+      if (round === 1) await shot(haru, 'itsudoko-3-result');
+      await aki.getByRole('button', { name: round === 3 ? '最終結果へ' : '次の回へ' }).click();
+    }
+    await haru.waitForSelector('button:has-text("もう一回")');
+    await shot(haru, 'itsudoko-4-end');
+    assert.match(await aki.locator('.log').innerText(), /勝ち！/);
+    await aki.getByRole('button', { name: 'もう一回' }).click();
+    await haru.waitForSelector('text=第1回 / 全3回');
+  },
 };
 
 try {
