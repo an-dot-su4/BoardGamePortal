@@ -1495,3 +1495,22 @@ button.gf-seat { cursor: pointer; }
 .ks-fleet { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 .ks-ship-icon { font-size: 0.6rem; letter-spacing: -1px; color: #cfe6ff; }
 .ks-ship-icon.sunk { color: #e66; text-decoration: line-through; }
+
+/* いつどこで作文 */
+.id-form { display: grid; gap: 8px; margin: 8px 0; }
+.id-field { display: grid; grid-template-columns: 5.5em minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.id-label { font-weight: 800; color: #ffd36b; }
+.id-field .input { min-width: 0; color: #222; background: #fffdf7; }
+.id-field .input::placeholder { color: #9a9488; }
+.btn.id-omakase { padding: 6px 10px; }
+.id-list { display: grid; gap: 8px; margin: 8px 0; }
+.id-sentence { font: inherit; color: inherit; text-align: left; display: grid; gap: 4px; background: rgb(255 255 255 / 0.08); border: 2px solid rgb(255 255 255 / 0.2); border-radius: 10px; padding: 10px 12px; }
+button.id-sentence { cursor: pointer; }
+button.id-sentence:hover { border-color: rgb(255 211 107 / 0.7); }
+.id-sentence.chosen { border-color: #ffd36b; background: rgb(255 211 107 / 0.2); }
+.id-sentence.mine { border-style: dashed; }
+.id-text { font-size: 1.1rem; font-weight: 800; line-height: 1.5; display: flex; flex-wrap: wrap; gap: 0 0.6em; }
+.id-part { white-space: nowrap; }
+.id-authors { opacity: 0.75; }
+.id-votes { font-weight: 800; color: #ffd36b; }
+.id-gain { color: #7fe39a; font-weight: 800; }
