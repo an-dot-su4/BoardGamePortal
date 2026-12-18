@@ -1068,6 +1068,27 @@ export const GAMES = [
     logic: () => import('./itsudoko/logic.js'),
     ui: () => import('./itsudoko/ui.js'),
   },
+  {
+    id: 'gomoku',
+    name: '五目並べ',
+    icon: '⚫',
+    mode: 'competitive',
+    minPlayers: 2,
+    maxPlayers: 2,
+    time: '5〜15分',
+    summary: '昔からある2人用の盤の遊び。黒と白で交互に石を置き、縦・横・ななめに5つ並べたら勝ち。',
+    rules: [
+      '2人専用。黒（先手）と白（後手）が順番に、盤の線の交わる点に石を1つずつ置く。',
+      '縦・横・ななめのどれかに自分の石を5つ以上つなげたら勝ち（禁じ手なし。6つ以上でも勝ち）。',
+      '相手が4つ・両端の空いた3つを作ったら、早めに止めよう。',
+      '盤が埋まったら引き分け。いつでも「投了」できる。',
+      '盤は15路（ホストが9路・13路にも変えられる）。もう一局のときは先手が交代する。',
+    ],
+    trial: true,
+    addedAt: '2026-12-19',
+    logic: () => import('./gomoku/logic.js'),
+    ui: () => import('./gomoku/ui.js'),
+  },
 ];
 
 // メインのポータルに並ぶゲーム／試作ページに並ぶゲーム（新しい順）

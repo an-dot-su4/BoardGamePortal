@@ -2076,6 +2076,45 @@ const scenarios = {
     await aki.getByRole('button', { name: 'もう一回' }).click();
     await haru.waitForSelector('text=第1回 / 全3回');
   },
+  async gomoku() {
+    const { pages } = await openGame('五目並べ', ['あき'], VIEWPORT, async host => {
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    const [aki] = pages;
+    await aki.waitForSelector('.gm-board');
+    let placed = 0;
+    for (let i = 0; i < 400; i++) {
+      if (await has(aki, 'button:has-text("もう一局")')) break;
+      const n = await aki.locator('.gm-pt.can').count();
+      if (!n) { await pause(aki, 150); continue; }
+      // 中央付近の空いた点に置く（自分の石のとなりを優先）
+      const cell = await aki.evaluate(() => {
+        const pts = [...document.querySelectorAll('.gm-pt')];
+        const size = Math.round(Math.sqrt(pts.length));
+        const mine = pts.map((el, i) => (el.querySelector('.gm-stone.white, .gm-stone.black') && el.querySelector('.gm-stone')?.classList.contains(document.querySelector('.gm-pt.can')?.className.includes('ghost-black') ? 'black' : 'white') ? i : -1)).filter(i => i >= 0);
+        const free = pts.map((el, i) => (el.classList.contains('can') ? i : -1)).filter(i => i >= 0);
+        const near = free.filter(i => mine.some(m => Math.abs((m % size) - (i % size)) <= 1 && Math.abs(Math.floor(m / size) - Math.floor(i / size)) <= 1));
+        const c = (size - 1) / 2;
+        const pool = near.length ? near : free.filter(i => Math.abs((i % size) - c) <= 3 && Math.abs(Math.floor(i / size) - c) <= 3);
+        const list = pool.length ? pool : free;
+        return list[Math.floor(Math.random() * list.length)];
+      });
+      await aki.locator(`.gm-pt[data-cell="${cell}"]`).click();
+      placed++;
+      if (placed === 6) { await pause(aki, 900); await shot(aki, 'gomoku-1-play'); }
+      await pause(aki, 100);
+    }
+    await aki.waitForSelector('button:has-text("もう一局")');
+    await shot(aki, 'gomoku-2-end');
+    assert.ok(placed >= 4, `置いた ${placed}`);
+    assert.match(await aki.locator('.log').innerText(), /勝ち！|引き分け/);
+    await aki.getByRole('button', { name: 'もう一局' }).click();
+    await aki.waitForSelector('text=第2局');
+    await aki.getByRole('button', { name: '🏳️ 投了' }).click();
+    await aki.waitForSelector('.log >> text=投了');
+    assert.match(await aki.locator('.log').innerText(), /投了/);
+  },
 };
 
 try {

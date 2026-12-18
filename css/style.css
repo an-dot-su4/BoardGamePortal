@@ -1514,3 +1514,25 @@ button.id-sentence:hover { border-color: rgb(255 211 107 / 0.7); }
 .id-authors { opacity: 0.75; }
 .id-votes { font-weight: 800; color: #ffd36b; }
 .id-gain { color: #7fe39a; font-weight: 800; }
+
+/* 五目並べ */
+.gm-players { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.gm-player { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgb(255 255 255 / 0.08); border: 2px solid transparent; }
+.gm-player.turn { border-color: #ffd36b; }
+.gm-player.me { font-weight: 800; }
+.gm-board { position: relative; width: min(100%, 560px); aspect-ratio: 1; margin: 6px auto; background: linear-gradient(135deg, #e7c27d, #d4a659); border-radius: 6px; box-shadow: 0 3px 10px rgb(0 0 0 / 0.35); }
+.gm-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gm-lines line { stroke: #4a3412; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.gm-lines circle { fill: #4a3412; }
+.gm-grid { position: absolute; inset: 0; display: grid; }
+.gm-pt { position: relative; padding: 0; border: none; background: none; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.gm-pt.can { cursor: pointer; }
+.gm-pt.can:hover::after { content: ''; width: 80%; height: 80%; border-radius: 50%; opacity: 0.45; }
+.gm-pt.ghost-black:hover::after { background: #111; }
+.gm-pt.ghost-white:hover::after { background: #fff; }
+.gm-stone { display: block; width: 88%; height: 88%; border-radius: 50%; box-shadow: 1px 2px 3px rgb(0 0 0 / 0.45); }
+.gm-stone.black { background: radial-gradient(circle at 35% 30%, #666, #111 60%); }
+.gm-stone.white { background: radial-gradient(circle at 35% 30%, #fff, #d8d8d8 70%); }
+.gm-stone.mini { width: 16px; height: 16px; flex: none; }
+.gm-stone.last { outline: 2px solid #e53935; outline-offset: -5px; }
+.gm-stone.win { box-shadow: 0 0 0 3px #ffd36b, 0 0 10px 3px #ffd36b; }
