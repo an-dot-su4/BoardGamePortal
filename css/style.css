@@ -1536,3 +1536,30 @@ button.id-sentence:hover { border-color: rgb(255 211 107 / 0.7); }
 .gm-stone.mini { width: 16px; height: 16px; flex: none; }
 .gm-stone.last { outline: 2px solid #e53935; outline-offset: -5px; }
 .gm-stone.win { box-shadow: 0 0 0 3px #ffd36b, 0 0 10px 3px #ffd36b; }
+
+/* ナポレオン */
+.np-info { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 6px; font-weight: 800; }
+.np-info .pcard.mini { width: 30px; height: 42px; font-size: 0.75rem; vertical-align: middle; }
+.np-red { color: #ff9b93; }
+.np-bids { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.btn.np-bid { min-width: 48px; padding: 6px 10px; }
+.btn.np-pass { background: #ffb4a8; color: #4a1010; }
+.np-call { display: grid; gap: 10px; }
+.np-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+.btn.np-suit, .btn.np-rank { padding: 6px 10px; min-width: 40px; }
+.btn.np-suit.np-red { color: #c0392b; }
+.btn.np-suit.on, .btn.np-rank.on { background: #ffd36b; color: #3a2a00; }
+.np-trick { margin: 8px 0; }
+.np-played { display: flex; gap: 10px; flex-wrap: wrap; min-height: 90px; align-items: center; justify-content: center; }
+.np-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.np-last { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 6px; }
+.np .np-last .pcard.mini, .np .np-row .pcard.mini, .np .small .pcard.mini { width: 30px; height: 42px; font-size: 0.75rem; vertical-align: middle; }
+.pcard.np-dim { opacity: 0.45; }
+.pcard.np-face { box-shadow: 0 2px 4px rgb(0 0 0 / 0.25), inset 0 -4px 0 #ffd36b; }
+.np .pcard { position: relative; }
+.pcard.np-sp { outline: 2px solid #9b6bff; outline-offset: -2px; }
+.pcard.np-adj { outline: 2px dashed #3aa0ff; outline-offset: -2px; }
+.np-tag { position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); font-size: 0.55rem; font-weight: 800; background: #6b3fd1; color: #fff; padding: 0 3px; border-radius: 3px; white-space: nowrap; }
+.np-secret { color: #7fd1ff; font-size: 0.9rem; }
+.np-cards { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+div.np-cards { display: flex; margin: 4px 0; }
