@@ -2115,6 +2115,57 @@ const scenarios = {
     await aki.waitForSelector('.log >> text=投了');
     assert.match(await aki.locator('.log').innerText(), /投了/);
   },
+  async napoleon() {
+    const { pages } = await openGame('ナポレオン', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.locator('select:has(option[value="5"])').selectOption('1');
+      for (let k = 0; k < 3; k++) {
+        await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+        await host.waitForSelector(`#players li:has-text("CPU") >> nth=${k}`);
+      }
+    });
+    const [aki, haru] = pages;
+    const seen = new Set();
+    for (let i = 0; i < 600; i++) {
+      if (await has(aki, 'button:has-text("最終結果へ")')) break;
+      let acted = false;
+      for (const [k, p] of pages.entries()) {
+        if (await has(p, 'button.np-bid')) {
+          // あきはいちばん低い宣言、はるはパス
+          if (k === 0) await p.locator('button.np-bid').first().click();
+          else await p.locator('button.np-pass').click();
+          seen.add('bid'); acted = true; break;
+        }
+        if (await has(p, '.np-call')) {
+          await p.locator('button.np-suit').first().click();
+          if (!seen.has('call')) await shot(p, 'napoleon-1-call');
+          await p.getByRole('button', { name: 'これで決定' }).click();
+          seen.add('call'); acted = true; break;
+        }
+        if (await has(p, 'button:has-text("枚を捨てる")')) {
+          const cards = p.locator('.hand button.pcard');
+          await cards.nth(0).click();
+          await cards.nth(1).click();
+          await p.locator('button:has-text("枚を捨てる")').click();
+          seen.add('exchange'); acted = true; break;
+        }
+        const playable = p.locator('.hand button.pcard:not(.np-dim)');
+        if (await playable.count()) {
+          if (!seen.has('play')) { await pause(p, 300); await shot(p, 'napoleon-2-play'); }
+          await playable.first().click();
+          seen.add('play'); acted = true; break;
+        }
+      }
+      await pause(aki, acted ? 80 : 200);
+    }
+    await haru.waitForSelector('button:has-text("最終結果へ")');
+    await shot(haru, 'napoleon-3-result');
+    assert.ok(seen.has('bid') && seen.has('play'), [...seen].join(','));
+    assert.match(await aki.locator('.log').innerText(), /ナポレオン側の勝ち|連合軍の勝ち/);
+    await aki.getByRole('button', { name: '最終結果へ' }).click();
+    await haru.waitForSelector('button:has-text("もう一度遊ぶ")');
+    await aki.getByRole('button', { name: 'もう一度遊ぶ' }).click();
+    await haru.waitForSelector('text=第1回 / 全1回');
+  },
 };
 
 try {
