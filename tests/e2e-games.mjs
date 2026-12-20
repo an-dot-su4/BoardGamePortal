@@ -2166,6 +2166,43 @@ const scenarios = {
     await aki.getByRole('button', { name: 'もう一度遊ぶ' }).click();
     await haru.waitForSelector('text=第1回 / 全1回');
   },
+  async chinchiro() {
+    const { pages } = await openGame('チンチロリン', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    const [aki, haru] = pages;
+    let rolls = 0, bets = 0, shots = 0;
+    for (let i = 0; i < 400; i++) {
+      if (await has(aki, 'button:has-text("もう一回")')) break;
+      let acted = false;
+      for (const [k, p] of pages.entries()) {
+        if (await has(p, 'button.cc-bet')) {
+          await p.locator('button.cc-bet').nth(k === 0 ? 2 : 7).click();
+          bets++; acted = true; break;
+        }
+        if (await has(p, 'button.cc-roll')) {
+          await p.locator('button.cc-roll').click();
+          rolls++; acted = true;
+          if (rolls === 2 && !shots++) { await pause(p, 600); await shot(p, 'chinchiro-1-roll'); }
+          break;
+        }
+      }
+      if (!acted && await has(aki, 'button:has-text("次の回へ")')) {
+        if (shots === 1) { await shot(haru, 'chinchiro-2-result'); shots++; }
+        await aki.getByRole('button', { name: '次の回へ' }).click(); acted = true;
+      } else if (!acted && await has(aki, 'button:has-text("最終結果へ")')) {
+        await aki.getByRole('button', { name: '最終結果へ' }).click(); acted = true;
+      }
+      await pause(aki, acted ? 120 : 200);
+    }
+    await haru.waitForSelector('button:has-text("もう一回")');
+    await shot(haru, 'chinchiro-3-end');
+    assert.ok(bets >= 2 && rolls >= 2, `賭け ${bets}・振った ${rolls}`);
+    assert.match(await aki.locator('.log').innerText(), /勝ち！/);
+    await aki.getByRole('button', { name: 'もう一回' }).click();
+    await haru.waitForSelector('text=第1回 / 全3回');
+  },
 };
 
 try {
