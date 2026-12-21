@@ -1604,3 +1604,25 @@ div.np-cards { display: flex; margin: 4px 0; }
   .cc-row > .cc-mini { grid-column: 2 / 4; justify-content: flex-end; }
   .cc-row > .cc-hand-s { grid-column: 1 / 3; }
 }
+
+/* みんなでドット絵パズル */
+.dp-board { display: grid; gap: 1px; width: min(100%, 520px); margin: 6px auto; background: rgb(0 0 0 / 0.25); padding: 1px; border-radius: 6px; }
+.dp-corner { background: transparent; }
+.dp-clue { display: flex; gap: 3px; font-size: 0.78rem; font-weight: 800; color: #fffaf0; background: rgb(255 255 255 / 0.08); }
+.dp-clue.col { flex-direction: column; justify-content: flex-end; align-items: center; padding: 3px 0; line-height: 1.15; min-height: 2.2em; }
+.dp-clue.row { justify-content: flex-end; align-items: center; padding: 0 5px; white-space: nowrap; }
+.dp-clue.done { opacity: 0.4; }
+.dp-cell { aspect-ratio: 1; padding: 0; border: none; background: #fffaf0; color: #b03a2e; font-weight: 900; font-size: 0.9rem; line-height: 1; min-width: 0; display: flex; align-items: center; justify-content: center; }
+.dp-cell:not(:disabled) { cursor: pointer; }
+.dp-cell:not(:disabled):hover { background: #ffe9a8; }
+.dp-cell.fill { background: #2b3a55; }
+.dp-cell.miss { background: #f3c2bc; }
+.dp-cell.mark { color: #8a8170; }
+.dp-cell.reveal { background: #8fa3c7; }
+.dp-cell.edge-r { box-shadow: 1px 0 0 #333; }
+.dp-cell.edge-b { box-shadow: 0 1px 0 #333; }
+.dp-cell.edge-r.edge-b { box-shadow: 1px 0 0 #333, 0 1px 0 #333; }
+.dp-cell.last { outline: 2px solid #ffd36b; outline-offset: -2px; }
+.dp-lives { letter-spacing: 2px; }
+.dp-tools { justify-content: center; }
+.dp-seats { margin-top: 10px; }

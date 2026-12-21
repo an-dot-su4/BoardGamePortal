@@ -2203,6 +2203,57 @@ const scenarios = {
     await aki.getByRole('button', { name: 'もう一回' }).click();
     await haru.waitForSelector('text=第1回 / 全3回');
   },
+  async dotpuzzle() {
+    const { pages } = await openGame('みんなでドット絵パズル', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.locator('select:has(option[value="fast"])').selectOption('fast');
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    const [aki, haru] = pages;
+    await aki.waitForSelector('.dp-board');
+    // 画面のヒントと盤から、確実に塗る（1）・塗らない（0）マスを探す
+    const solve = p => p.evaluate(async () => {
+      const S = await import('/games/dotpuzzle/solver.js');
+      const nums = el => [...el.querySelectorAll('span')].map(x => Number(x.textContent)).filter(n => n > 0);
+      const cols = [...document.querySelectorAll('.dp-clue.col')].map(nums);
+      const rows = [...document.querySelectorAll('.dp-clue.row')].map(nums);
+      const cells = [...document.querySelectorAll('.dp-cell')];
+      const known = cells.map(el => (el.classList.contains('fill') ? 1 : el.classList.contains('miss') ? 0 : -1));
+      const res = S.solveGrid(rows, cols, known);
+      const fill = res.map((x, i) => (x === 1 && known[i] === -1 && !cells[i].classList.contains('mark') ? i : -1)).filter(i => i >= 0);
+      const empty = res.map((x, i) => (x === 0 && known[i] === -1 ? i : -1)).filter(i => i >= 0);
+      return { fill, empty };
+    });
+    // ✕メモをつけて外す
+    let { empty } = await solve(aki);
+    await aki.getByRole('button', { name: '✕ メモ' }).click();
+    await aki.locator(`.dp-cell[data-cell="${empty[0]}"]`).click();
+    await haru.waitForSelector(`.dp-cell.mark[data-cell="${empty[0]}"]`);
+    await aki.locator(`.dp-cell[data-cell="${empty[0]}"]`).click();
+    await aki.getByRole('button', { name: '■ 塗る' }).click();
+    // はるが1回まちがえる
+    await haru.locator(`.dp-cell[data-cell="${empty[1]}"]`).click();
+    await aki.waitForSelector('.dp-cell.miss');
+    assert.match(await aki.locator('.dp-lives').innerText(), /🖤/);
+    let fills = 0;
+    for (let i = 0; i < 300; i++) {
+      if (await has(aki, 'button:has-text("次の問題へ")')) break;
+      const p = pages[i % 2];
+      const { fill } = await solve(p);
+      if (fill.length) {
+        await p.locator(`.dp-cell[data-cell="${fill[0]}"]`).click().catch(() => {});
+        fills++;
+        if (fills === 15) { await pause(p, 200); await shot(p, 'dotpuzzle-1-play'); }
+      }
+      await pause(p, 120);
+    }
+    await haru.waitForSelector('button:has-text("次の問題へ")');
+    await shot(haru, 'dotpuzzle-2-clear');
+    assert.match(await aki.locator('.table').innerText(), /クリア！/);
+    assert.match(await aki.locator('.dp-seats').innerText(), /CPU[\s\S]*塗った [1-9]/);
+    await aki.getByRole('button', { name: '次の問題へ' }).click();
+    await haru.waitForSelector('text=第2問');
+  },
 };
 
 try {
