@@ -2254,6 +2254,36 @@ const scenarios = {
     await aki.getByRole('button', { name: '次の問題へ' }).click();
     await haru.waitForSelector('text=第2問');
   },
+  async speed() {
+    const { pages } = await openGame('スピード', ['あき', 'はる'], VIEWPORT);
+    const [aki, haru] = pages;
+    await aki.waitForSelector('button.sp-go');
+    await shot(aki, 'speed-1-ready');
+    await aki.locator('button.sp-go').click();
+    await haru.locator('button.sp-go').click();
+    await aki.waitForSelector('.sp-center .pcard:not(.sp-empty)');
+    let plays = 0, flips = 0;
+    for (let i = 0; i < 800; i++) {
+      if (await has(aki, 'button:has-text("もう一回")')) break;
+      // 2人が交互に、出せる札を押す（はるは少しゆっくり）
+      const p = i % 3 === 2 ? haru : aki;
+      if (await has(p, 'button.sp-flip')) { await p.locator('button.sp-flip').click().catch(() => {}); flips++; await pause(p, 80); continue; }
+      const ok = p.locator('.sp-side.mine .pcard.sp-ok');
+      if (await ok.count()) {
+        await ok.first().click().catch(() => {});
+        if (await has(p, 'button.sp-pile.can')) await p.locator('button.sp-pile.can').first().click().catch(() => {});
+        plays++;
+        if (plays === 8) { await pause(p, 300); await shot(p, 'speed-2-play'); }
+      }
+      await pause(p, 60);
+    }
+    await haru.waitForSelector('button:has-text("もう一回")');
+    await shot(haru, 'speed-3-end');
+    assert.ok(plays > 20, `出した ${plays}`);
+    assert.match(await aki.locator('.log').innerText(), /勝ち！|引き分け/);
+    await aki.getByRole('button', { name: /もう一回/ }).click();
+    await haru.waitForSelector('text=第2局');
+  },
 };
 
 try {

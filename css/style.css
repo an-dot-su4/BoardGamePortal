@@ -1626,3 +1626,32 @@ div.np-cards { display: flex; margin: 4px 0; }
 .dp-lives { letter-spacing: 2px; }
 .dp-tools { justify-content: center; }
 .dp-seats { margin-top: 10px; }
+
+/* スピード */
+.sp-side { display: grid; gap: 6px; justify-items: center; margin: 6px 0; }
+.sp-seat { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; justify-content: center; }
+.sp-seat.me strong { color: #ffd36b; }
+.sp-field { display: flex; gap: 8px; justify-content: center; flex-wrap: nowrap; }
+.sp .pcard.sp-opp { width: 44px; height: 62px; font-size: 0.95rem; opacity: 0.9; }
+.sp .pcard.sp-empty { background: transparent; border: 2px dashed rgb(255 255 255 / 0.3); box-shadow: none; }
+.sp .pcard.sp-ok { box-shadow: 0 0 0 3px #7fe39a, 0 2px 4px rgb(0 0 0 / 0.3); }
+.sp .pcard.sp-big { width: 78px; height: 108px; font-size: 1.5rem; }
+.sp .pcard.sp-big .suit { font-size: 1.9rem; }
+.sp .pcard.sp-new { animation: sp-drop 0.25s ease-out; }
+@keyframes sp-drop { from { transform: translateY(-14px) scale(1.08); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sp .pcard.sp-new { animation: none; } }
+.sp-status { text-align: center; margin: 8px 0 4px; min-height: 1.5em; }
+.sp-center { display: flex; gap: 28px; justify-content: center; margin: 4px 0; }
+.sp-pile-wrap { display: grid; justify-items: center; gap: 2px; }
+.sp-pile { padding: 4px; border-radius: 10px; border: 3px solid transparent; background: none; }
+button.sp-pile.can { cursor: pointer; border-color: #ffd36b; animation: sp-glow 0.8s ease-in-out infinite alternate; }
+@keyframes sp-glow { from { box-shadow: 0 0 0 0 rgb(255 211 107 / 0.6); } to { box-shadow: 0 0 12px 3px rgb(255 211 107 / 0.6); } }
+@media (prefers-reduced-motion: reduce) { button.sp-pile.can { animation: none; } }
+.sp-actions { justify-content: center; min-height: 0; }
+.table .btn.sp-go, .table .btn.sp-flip { font-size: 1.15rem; padding: 10px 24px; }
+.sp-side.mine .pcard { width: 64px; height: 90px; font-size: 1.25rem; }
+.sp-side.mine .pcard .suit { font-size: 1.5rem; }
+@media (max-width: 420px) {
+  .sp-side.mine .pcard { width: 56px; height: 80px; }
+  .sp-field { gap: 6px; }
+}
