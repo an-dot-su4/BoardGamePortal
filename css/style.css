@@ -1655,3 +1655,29 @@ button.sp-pile.can { cursor: pointer; border-color: #ffd36b; animation: sp-glow 
   .sp-side.mine .pcard { width: 56px; height: 80px; }
   .sp-field { gap: 6px; }
 }
+
+/* いっせい入札 */
+.ny-prize { display: grid; justify-items: center; gap: 6px; margin: 8px 0; text-align: center; }
+.ny-pot { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.ny-card { font: inherit; display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 64px; border-radius: 8px; background: var(--card); color: var(--card-ink); font-weight: 900; font-size: 1.3rem; border: none; box-shadow: 0 2px 4px rgb(0 0 0 / 0.3); padding: 0; }
+button.ny-card { cursor: pointer; }
+.ny-card.prize { width: 70px; height: 98px; font-size: 2rem; background: linear-gradient(160deg, #ffe7a3, #f2c14e); color: #5a3d00; }
+.ny-card.mini { width: 26px; height: 36px; font-size: 0.85rem; border-radius: 5px; vertical-align: middle; }
+.ny-card.sel { transform: translateY(-8px); outline: 3px solid #ffd36b; }
+.ny-card.picked { box-shadow: 0 0 0 3px #7fe39a, 0 2px 4px rgb(0 0 0 / 0.3); }
+.ny-value { font-size: 1.3rem; font-weight: 900; color: #ffd36b; }
+.ny-last { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; background: rgb(255 255 255 / 0.06); border-radius: 8px; padding: 6px 10px; margin: 6px 0; }
+.ny-bid { font-size: 0.9rem; white-space: nowrap; }
+.ny-bid.win { color: #ffd36b; font-weight: 900; }
+.ny-bid.tie { color: #ffb4a8; }
+.ny-hand { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.ny-rows { display: grid; gap: 4px; margin-top: 10px; }
+.ny-row { display: grid; grid-template-columns: minmax(0, 8em) 4em 1fr; gap: 8px; align-items: center; padding: 4px 8px; border-radius: 8px; background: rgb(255 255 255 / 0.05); }
+.ny-row.me .ny-name { color: #ffd36b; }
+.ny-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ny-score { font-weight: 900; }
+@media (max-width: 480px) {
+  .ny-row { grid-template-columns: minmax(0, 1fr) 4em; }
+  .ny-left { grid-column: 1 / 3; }
+  .ny-card { width: 40px; height: 56px; font-size: 1.15rem; }
+}

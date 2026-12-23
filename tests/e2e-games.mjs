@@ -2284,6 +2284,37 @@ const scenarios = {
     await aki.getByRole('button', { name: /もう一回/ }).click();
     await haru.waitForSelector('text=第2局');
   },
+  async nyusatsu() {
+    const { pages } = await openGame('いっせい入札', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    const [aki, haru] = pages;
+    for (let round = 1; round <= 13; round++) {
+      await aki.waitForSelector(`text=第${round}回 / 全13回`);
+      for (const [k, p] of pages.entries()) {
+        const cards = p.locator('.ny-hand .ny-card');
+        // あきは大きい札から、はるは小さい札から出す。1回目のあきは一度選び直す
+        await cards.nth(k === 0 ? (await cards.count()) - 1 : 0).click();
+        if (round === 1 && k === 0) {
+          await p.locator('.game-actions .btn.primary').click();
+          await cards.nth(0).click();
+          await p.getByRole('button', { name: /に変える/ }).click();
+          await p.waitForSelector('text=A で入札中');
+          await cards.nth((await cards.count()) - 1).click();
+          if (round === 1) await shot(p, 'nyusatsu-1-bid');
+        }
+        await p.locator('.game-actions .btn.primary').click();
+      }
+      if (round < 13) await aki.waitForSelector(`text=第${round + 1}回 / 全13回`);
+      if (round === 3) await shot(haru, 'nyusatsu-2-reveal');
+    }
+    await haru.waitForSelector('button:has-text("もう一回")');
+    await shot(haru, 'nyusatsu-3-end');
+    assert.match(await aki.locator('.log').innerText(), /勝ち！/);
+    await aki.getByRole('button', { name: 'もう一回' }).click();
+    await haru.waitForSelector('text=第2戦');
+  },
 };
 
 try {
