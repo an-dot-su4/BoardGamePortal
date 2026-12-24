@@ -1681,3 +1681,32 @@ button.ny-card { cursor: pointer; }
   .ny-left { grid-column: 1 / 3; }
   .ny-card { width: 40px; height: 56px; font-size: 1.15rem; }
 }
+
+/* かくしたのはだれ？ */
+.nz-picker { display: grid; gap: 8px; margin: 8px 0; }
+.nz-cat { display: grid; gap: 4px; }
+.nz-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn.nz-opt { padding: 6px 10px; }
+.btn.nz-opt.known { opacity: 0.55; }
+.btn.nz-opt.on { background: #ffd36b; color: #3a2a00; opacity: 1; }
+.btn.nz-accuse { background: #ffb4a8; color: #4a1010; }
+.nz-hand { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.nz-card { display: inline-block; padding: 6px 10px; border-radius: 8px; background: var(--card); color: var(--card-ink); font-weight: 800; box-shadow: 0 2px 4px rgb(0 0 0 / 0.25); }
+.nz-card.ans { background: linear-gradient(160deg, #ffe7a3, #f2c14e); color: #5a3d00; margin: 0 3px; }
+.nz-answer { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 8px 0; }
+.nz-note { margin: 10px 0; }
+.nz-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.nz-col { display: grid; gap: 3px; align-content: start; }
+.nz-memo { font: inherit; font-size: 0.85rem; display: flex; justify-content: space-between; gap: 4px; align-items: center; padding: 4px 6px; border-radius: 6px; border: 1px solid rgb(255 255 255 / 0.2); background: rgb(255 255 255 / 0.06); color: inherit; cursor: pointer; text-align: left; min-width: 0; }
+.nz-memo.auto { opacity: 0.5; cursor: default; }
+.nz-memo.q { background: rgb(127 209 255 / 0.18); }
+.nz-memo.yes { background: rgb(255 211 107 / 0.3); }
+.nz-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nz-mark { flex: none; font-size: 0.75rem; font-weight: 800; }
+.nz-hist { display: grid; gap: 3px; margin-top: 8px; }
+.nz-shown { color: #ffd36b; }
+@media (max-width: 480px) {
+  .nz-grid { gap: 4px; }
+  .nz-memo { font-size: 0.72rem; padding: 3px 4px; flex-direction: column; align-items: flex-start; gap: 0; }
+  .nz-mark { min-height: 1em; }
+}
