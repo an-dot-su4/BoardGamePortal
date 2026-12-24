@@ -2315,6 +2315,54 @@ const scenarios = {
     await aki.getByRole('button', { name: 'もう一回' }).click();
     await haru.waitForSelector('text=第2戦');
   },
+  async nazotoki() {
+    const { pages } = await openGame('かくしたのはだれ？', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    const [aki, haru] = pages;
+    await aki.waitForSelector('.nz-note');
+    // メモを押すと印が変わる
+    const memoBtn = aki.locator('.nz-memo:not(.auto)').first();
+    await memoBtn.click();
+    assert.match(await memoBtn.innerText(), /✕/);
+    let asks = 0, shows = 0, accused = false, shotAsk = false;
+    for (let i = 0; i < 300; i++) {
+      if (await has(aki, 'button:has-text("もう一回")')) break;
+      let acted = false;
+      for (const [k, p] of pages.entries()) {
+        const showBtn = p.locator('.result-box button:has-text("を見せる")');
+        if (await showBtn.count()) { await showBtn.first().click(); shows++; acted = true; break; }
+        if (await has(p, '.nz-picker')) {
+          for (const cat of await p.locator('.nz-cat').all()) {
+            const opts = cat.locator('.nz-opt:not(.known)');
+            const n = await opts.count();
+            await (n ? opts.nth(Math.floor(Math.random() * n)) : cat.locator('.nz-opt').first()).click();
+          }
+          if (!shotAsk) { await shot(p, 'nazotoki-1-ask'); shotAsk = true; }
+          if (k === 1 && asks >= 4 && !accused) {
+            // はるは当てずっぽうで告発して外れる（2回押して確かめる）
+            await p.getByRole('button', { name: '⚖️ 告発する' }).click();
+            await p.getByRole('button', { name: /本当に告発する/ }).click();
+            accused = true;
+          } else {
+            await p.getByRole('button', { name: '🔍 推理する' }).click();
+            asks++;
+          }
+          acted = true; break;
+        }
+      }
+      await pause(aki, acted ? 120 : 250);
+    }
+    await haru.waitForSelector('button:has-text("もう一回")');
+    await shot(aki, 'nazotoki-2-end');
+    const logText = await aki.locator('.log').innerText();
+    assert.ok(asks >= 3, `推理 ${asks}`);
+    assert.match(logText, /勝ち！|全員はずれ/);
+    assert.match(await aki.locator('.nz-answer').innerText(), /答え/);
+    await aki.getByRole('button', { name: 'もう一回' }).click();
+    await haru.waitForSelector('text=第2戦');
+  },
 };
 
 try {
