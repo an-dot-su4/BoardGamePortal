@@ -2363,6 +2363,41 @@ const scenarios = {
     await aki.getByRole('button', { name: 'もう一回' }).click();
     await haru.waitForSelector('text=第2戦');
   },
+  async koikoi() {
+    const { pages } = await openGame('こいこい', ['あき'], VIEWPORT, async host => {
+      await host.locator('select:has(option[value="12"])').selectOption('3');
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    const [aki] = pages;
+    await aki.waitForSelector('.kk-field');
+    let plays = 0, shots = 0, koi = 0;
+    for (let i = 0; i < 400; i++) {
+      if (await has(aki, 'button:has-text("もう一回")')) break;
+      if (await has(aki, 'button:has-text("こいこい（続ける）")')) {
+        // 1回目はこいこい、あとは勝負
+        await aki.locator(koi++ === 0 ? 'button:has-text("こいこい（続ける）")' : 'button:has-text("勝負（ここで上がる）")').click();
+        continue;
+      }
+      if (await has(aki, 'button:has-text("次の月へ")')) { if (shots === 1) { await shot(aki, 'koikoi-2-result'); shots++; } await aki.getByRole('button', { name: '次の月へ' }).click(); continue; }
+      if (await has(aki, 'button:has-text("最終結果へ")')) { await aki.getByRole('button', { name: '最終結果へ' }).click(); continue; }
+      if (await has(aki, '.kk-field .kk-card.can')) { await aki.locator('.kk-field .kk-card.can').first().click(); plays++; continue; }
+      const hand = aki.locator('.kk-hand button.kk-card');
+      if (await hand.count()) {
+        const ok = aki.locator('.kk-hand button.kk-card.ok');
+        if (plays === 3 && !shots) { await shot(aki, 'koikoi-1-play'); shots++; }
+        await ((await ok.count()) ? ok.first() : hand.first()).click();
+        if (!(await has(aki, '.kk-field .kk-card.can'))) plays++;
+      }
+      await pause(aki, 150);
+    }
+    await aki.waitForSelector('button:has-text("もう一回")');
+    await shot(aki, 'koikoi-3-end');
+    assert.ok(plays > 8, `出した ${plays}`);
+    assert.match(await aki.locator('.log').innerText(), /勝ち！/);
+    await aki.getByRole('button', { name: 'もう一回' }).click();
+    await aki.waitForSelector('text=第1月 / 全3か月');
+  },
 };
 
 try {

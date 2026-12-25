@@ -1710,3 +1710,40 @@ button.ny-card { cursor: pointer; }
   .nz-memo { font-size: 0.72rem; padding: 3px 4px; flex-direction: column; align-items: flex-start; gap: 0; }
   .nz-mark { min-height: 1em; }
 }
+
+/* こいこい */
+.kk-card { font: inherit; position: relative; display: inline-grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; width: 54px; height: 82px; border-radius: 6px; border: 2px solid #3a2a1a; color: #fff; padding: 2px 1px; box-shadow: 0 2px 4px rgb(0 0 0 / 0.35); overflow: hidden; flex: none; }
+button.kk-card { cursor: pointer; }
+.kk-card .kk-month { font-size: 0.6rem; font-weight: 800; color: #3a2a1a; white-space: nowrap; }
+.kk-card .kk-mark { font-size: 1.5rem; line-height: 1; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.4)); }
+.kk-card .kk-type { font-size: 0.62rem; font-weight: 900; background: rgb(0 0 0 / 0.35); border-radius: 3px; padding: 0 3px; }
+.kk-card.t-hikari { border-color: #d4a017; box-shadow: 0 0 0 2px #ffd36b, 0 2px 4px rgb(0 0 0 / 0.35); }
+.kk-card.aka .kk-type { background: #d32f2f; }
+.kk-card.ao .kk-type { background: #1e5bb8; }
+.kk-card.mini { width: 28px; height: 40px; border-width: 1px; padding: 1px 0; }
+.kk-card.mini .kk-month { font-size: 0.55rem; }
+.kk-card.mini .kk-mark { font-size: 0.9rem; }
+.kk-card.back { background: repeating-linear-gradient(45deg, #8b1e1e 0 4px, #6e1616 4px 8px) !important; border-color: #3a1010; }
+.kk-card.ok { box-shadow: 0 0 0 3px #7fe39a, 0 2px 4px rgb(0 0 0 / 0.35); }
+.kk-card.sel { transform: translateY(-8px); box-shadow: 0 0 0 3px #ffd36b; }
+.kk-card.can { box-shadow: 0 0 0 3px #ffd36b; animation: kk-pulse 0.8s ease-in-out infinite alternate; }
+.kk-card.new { outline: 2px dashed #ffd36b; outline-offset: 1px; }
+@keyframes kk-pulse { from { box-shadow: 0 0 0 3px #ffd36b; } to { box-shadow: 0 0 0 3px #ffd36b, 0 0 12px 4px rgb(255 211 107 / 0.7); } }
+@media (prefers-reduced-motion: reduce) { .kk-card.can { animation: none; } }
+.kk-side { margin: 6px 0; display: grid; gap: 6px; }
+.kk-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.kk-koi { color: #ff9b5b; font-weight: 900; font-size: 0.85rem; }
+.kk-backs { display: flex; gap: 3px; flex-wrap: wrap; }
+.kk-taken { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.kk-group { display: flex; gap: 2px; align-items: center; flex-wrap: wrap; }
+.kk-group .small { margin-right: 3px; }
+.kk-yaku { width: 100%; color: #ffd36b; font-weight: 800; font-size: 0.9rem; }
+.kk-field-wrap { margin: 8px 0; }
+.kk-field { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-radius: 10px; background: rgb(0 0 0 / 0.18); min-height: 96px; align-items: center; }
+.kk-last { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 4px; }
+.kk-hand { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn.kk-koibtn { background: #ff9b5b; color: #3a1500; }
+@media (max-width: 420px) {
+  .kk-card { width: 48px; height: 74px; }
+  .kk-card .kk-mark { font-size: 1.3rem; }
+}
