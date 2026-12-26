@@ -2398,6 +2398,43 @@ const scenarios = {
     await aki.getByRole('button', { name: 'もう一回' }).click();
     await aki.waitForSelector('text=第1月 / 全3か月');
   },
+  async highlow() {
+    const { pages } = await openGame('ハイ＆ロー', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.locator('select:has(option[value="8"])').selectOption('3');
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    const [aki, haru] = pages;
+    let picks = 0, shots = 0;
+    for (let i = 0; i < 400; i++) {
+      if (await has(aki, 'button:has-text("もう一回")')) break;
+      if (await has(aki, 'button:has-text("次の回へ")')) {
+        if (shots === 1) { await shot(haru, 'highlow-2-round'); shots++; }
+        await aki.getByRole('button', { name: '次の回へ' }).click(); continue;
+      }
+      if (await has(aki, 'button:has-text("最終結果へ")')) { await aki.getByRole('button', { name: '最終結果へ' }).click(); continue; }
+      let acted = false;
+      for (const [k, p] of pages.entries()) {
+        if (!(await has(p, '.hl-choices'))) continue;
+        if (await has(p, '.hl-choices .btn.on')) continue; // 選んだ
+        // あきは2回当てたら降りる、はるは当たりやすい方をずっと選ぶ
+        const pot = Number((await p.locator('.hl-player.me .hl-pot').innerText()).match(/\d+/)?.[0] ?? 0);
+        const hi = p.locator('.btn.hl-high'), lo = p.locator('.btn.hl-low');
+        const gh = Number((await hi.innerText()).match(/\+(\d+)/)?.[1] ?? 99), gl = Number((await lo.innerText()).match(/\+(\d+)/)?.[1] ?? 99);
+        if (k === 0 && pot >= 3) await p.locator('.btn.hl-bank').click();
+        else await (gh <= gl ? hi : lo).click();
+        picks++; acted = true;
+        if (picks === 3 && !shots) { await pause(p, 200); await shot(p, 'highlow-1-guess'); shots++; }
+      }
+      await pause(aki, acted ? 120 : 200);
+    }
+    await haru.waitForSelector('button:has-text("もう一回")');
+    await shot(haru, 'highlow-3-end');
+    assert.ok(picks >= 4, `選んだ ${picks}`);
+    assert.match(await aki.locator('.log').innerText(), /勝ち！/);
+    await aki.getByRole('button', { name: 'もう一回' }).click();
+    await haru.waitForSelector('text=第1回 / 全3回');
+  },
 };
 
 try {
