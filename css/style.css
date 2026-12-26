@@ -1747,3 +1747,29 @@ button.kk-card { cursor: pointer; }
   .kk-card { width: 48px; height: 74px; }
   .kk-card .kk-mark { font-size: 1.3rem; }
 }
+
+/* ハイ＆ロー */
+.hl-stage { display: grid; justify-items: center; gap: 6px; margin: 8px 0; }
+.hl-row { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.hl .pcard.mini { width: 34px; height: 48px; font-size: 0.85rem; opacity: 0.75; }
+.hl .pcard.hl-big { width: 84px; height: 118px; font-size: 1.8rem; }
+.hl .pcard.hl-big .suit { font-size: 2.2rem; }
+.hl-choices { justify-content: center; }
+.table .btn.hl-high, .table .btn.hl-low { font-size: 1.05rem; padding: 10px 16px; }
+.table .btn.hl-high.on, .table .btn.hl-low.on, .table .btn.hl-bank.on { background: #ffd36b; color: #3a2a00; }
+.btn.hl-bank { background: #cfe6ff; color: #12304d; }
+.hl-gain { font-size: 0.8rem; font-weight: 700; opacity: 0.8; }
+.hl-rows { display: grid; gap: 4px; margin-top: 10px; }
+.hl-player { display: grid; grid-template-columns: minmax(0, 1.3fr) 4em 5.2em 5.5em minmax(0, 1fr); gap: 6px; align-items: center; padding: 5px 8px; border-radius: 8px; background: rgb(255 255 255 / 0.06); }
+.hl-player.me .hl-name { color: #ffd36b; }
+.hl-player.out { opacity: 0.65; }
+.hl-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hl-total { font-weight: 900; }
+.hl-pot { font-weight: 800; color: #7fd1ff; }
+.hl-res.good { color: #7fe39a; }
+.hl-res.bad { color: #ffb4a8; }
+@media (max-width: 480px) {
+  .hl-player { grid-template-columns: minmax(0, 1fr) 3.6em 4.8em; }
+  .hl-st { grid-column: 1; }
+  .hl-res { grid-column: 2 / 4; text-align: right; }
+}
