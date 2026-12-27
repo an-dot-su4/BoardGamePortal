@@ -1773,3 +1773,24 @@ button.kk-card { cursor: pointer; }
   .hl-st { grid-column: 1; }
   .hl-res { grid-column: 2 / 4; text-align: right; }
 }
+
+/* いろどり陣取り */
+.ir-board { display: grid; gap: 1px; width: min(100%, 520px); aspect-ratio: 1; margin: 8px auto; background: rgb(0 0 0 / 0.35); padding: 2px; border-radius: 6px; }
+.ir-cell { display: flex; align-items: center; justify-content: center; font-size: min(3.2vw, 1rem); line-height: 1; min-width: 0; min-height: 0; transition: background-color 0.25s; }
+.ir-cell.free { border-radius: 30%; transform: scale(0.82); opacity: 0.85; }
+.ir-cell.own { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35); }
+@media (prefers-reduced-motion: reduce) { .ir-cell { transition: none; } }
+.ir-picker { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0 4px; }
+.ir-color { font: inherit; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #fffaf0; color: #1a1a1a; font-weight: 900; cursor: pointer; box-shadow: 0 2px 5px rgb(0 0 0 / 0.35); }
+.ir-color:hover:not(:disabled) { transform: scale(1.08); }
+.ir-color.blocked { opacity: 0.35; cursor: default; border-style: dashed; }
+.ir-players { display: grid; gap: 4px; }
+.ir-p { display: grid; grid-template-columns: 2em minmax(0, 7em) 1fr 4em; gap: 8px; align-items: center; padding: 3px 6px; border-radius: 8px; }
+.ir-p.turn { background: rgb(255 211 107 / 0.18); }
+.ir-p.me .ir-name { color: #ffd36b; }
+.ir-sw { width: 1.8em; height: 1.8em; border-radius: 6px; display: flex; align-items: center; justify-content: center; border: 2px solid #fffaf0; }
+.ir-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ir-bar { height: 12px; border-radius: 6px; background: rgb(0 0 0 / 0.3); overflow: hidden; }
+.ir-fill { display: block; height: 100%; border-radius: 6px; transition: width 0.3s; }
+.ir-count { font-weight: 800; text-align: right; white-space: nowrap; }
+@media (max-width: 420px) { .ir-color { width: 46px; height: 46px; } }

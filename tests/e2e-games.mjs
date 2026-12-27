@@ -2435,6 +2435,45 @@ const scenarios = {
     await aki.getByRole('button', { name: 'もう一回' }).click();
     await haru.waitForSelector('text=第1回 / 全3回');
   },
+  async irotori() {
+    const { pages } = await openGame('いろどり陣取り', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.locator('select:has(option[value="16"])').selectOption('8');
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    const [aki, haru] = pages;
+    await aki.waitForSelector('.ir-board');
+    let picks = 0;
+    for (let i = 0; i < 300; i++) {
+      if (await has(aki, 'button:has-text("もう一回")')) break;
+      let acted = false;
+      for (const [k, p] of pages.entries()) {
+        const btns = p.locator('.ir-picker .ir-color:not(:disabled)');
+        const n = await btns.count();
+        if (!n) continue;
+        // あきはいちばん増える色、はるは適当に選ぶ
+        let idx = 0;
+        if (k === 0) {
+          let best = -1;
+          for (let j = 0; j < n; j++) {
+            const g = Number((await btns.nth(j).innerText()).replace('+', ''));
+            if (g > best) { best = g; idx = j; }
+          }
+        } else idx = picks % n;
+        if (picks === 4) await shot(p, 'irotori-1-play');
+        await btns.nth(idx).click();
+        picks++; acted = true;
+        break;
+      }
+      await pause(aki, acted ? 120 : 200);
+    }
+    await haru.waitForSelector('button:has-text("もう一回")');
+    await shot(haru, 'irotori-2-end');
+    assert.ok(picks >= 4, `選んだ ${picks}`);
+    assert.match(await aki.locator('.log').innerText(), /勝ち！/);
+    await aki.getByRole('button', { name: /もう一回/ }).click();
+    await haru.waitForSelector('text=第2戦');
+  },
 };
 
 try {
