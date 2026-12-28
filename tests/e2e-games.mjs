@@ -2474,6 +2474,43 @@ const scenarios = {
     await aki.getByRole('button', { name: /もう一回/ }).click();
     await haru.waitForSelector('text=第2戦');
   },
+  async kokon() {
+    const { pages } = await openGame('古今東西ゲーム', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.locator('select:has(option[value="5"])').selectOption('1');
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    const [aki, haru] = pages;
+    let said = [0, 0], votes = 0, shots = 0;
+    for (let i = 0; i < 300; i++) {
+      if (await has(aki, 'button:has-text("最終結果へ")')) break;
+      let acted = false;
+      for (const [k, p] of pages.entries()) {
+        if (await has(p, '.ko-form')) {
+          // はるは2回言ったらパス。あきは書きかけで状態が変わっても消えないことを確かめる
+          if (k === 1 && said[1] >= 2) { await p.getByRole('button', { name: 'パス（抜ける）' }).click(); acted = true; break; }
+          await p.fill('.ko-input', `${k ? 'はる' : 'あき'}のことば${said[k] + 1}`);
+          if (!shots++) await shot(p, 'kokon-1-say');
+          await p.getByRole('button', { name: '言う' }).click();
+          said[k]++; acted = true; break;
+        }
+        if (await has(p, '.ko-vote')) {
+          await p.getByRole('button', { name: '⭕ OK' }).click();
+          if (shots === 1) { await shot(p, 'kokon-2-vote'); shots++; }
+          votes++; acted = true; break;
+        }
+      }
+      await pause(aki, acted ? 120 : 200);
+    }
+    await haru.waitForSelector('button:has-text("最終結果へ")');
+    assert.ok(said[0] >= 1 && votes >= 1, `言った ${said}・判定 ${votes}`);
+    assert.match(await aki.locator('.log').innerText(), /抜けた|だめ|もう出ていた/);
+    await aki.getByRole('button', { name: '最終結果へ' }).click();
+    await haru.waitForSelector('button:has-text("もう一回")');
+    await shot(haru, 'kokon-3-end');
+    await aki.getByRole('button', { name: 'もう一回' }).click();
+    await haru.waitForSelector('text=第1回 / 全1回');
+  },
 };
 
 try {

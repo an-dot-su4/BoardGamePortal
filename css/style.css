@@ -1794,3 +1794,17 @@ button.kk-card { cursor: pointer; }
 .ir-fill { display: block; height: 100%; border-radius: 6px; transition: width 0.3s; }
 .ir-count { font-weight: 800; text-align: right; white-space: nowrap; }
 @media (max-width: 420px) { .ir-color { width: 46px; height: 46px; } }
+
+/* 古今東西ゲーム */
+.ko-theme { text-align: center; margin: 6px 0; }
+.ko-title { font-size: 1.5rem; font-weight: 900; color: #ffd36b; }
+.ko-form { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; margin: 6px 0; }
+.ko-input { color: #222; background: #fffdf7; min-width: 0; }
+.btn.ko-pass { background: #ffb4a8; color: #4a1010; }
+.btn.ko-ng { background: #ffb4a8; color: #4a1010; }
+.ko-vote { margin: 6px 0; text-align: center; }
+.ko-word { font-size: 1.3rem; font-weight: 900; }
+.ko-used { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.ko-chip { background: rgb(255 255 255 / 0.12); border-radius: 999px; padding: 3px 10px; font-weight: 700; }
+.seat.ko-out { opacity: 0.5; }
+@media (max-width: 420px) { .ko-form { grid-template-columns: minmax(0, 1fr) auto; } .ko-form .ko-pass { grid-column: 1 / 3; } }
