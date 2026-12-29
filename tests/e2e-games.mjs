@@ -2511,6 +2511,36 @@ const scenarios = {
     await aki.getByRole('button', { name: 'もう一回' }).click();
     await haru.waitForSelector('text=第1回 / 全1回');
   },
+  async fukuwarai() {
+    const { pages } = await openGame('福笑い', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.locator('select:has(option[value="4"])').selectOption('1');
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    const [aki, haru] = pages;
+    // あきはだいたい正しい場所、はるはでたらめに押す
+    const spots = [[0.33, 0.36], [0.67, 0.36], [0.34, 0.46], [0.66, 0.46], [0.5, 0.58], [0.5, 0.72]];
+    for (const [k, p] of pages.entries()) {
+      await p.waitForSelector('.fw-face.can');
+      for (let i = 0; i < 6; i++) {
+        const face = p.locator('.fw-face.can');
+        const box = await face.boundingBox();
+        const [x, y] = k === 0 ? spots[i] : [0.1 + 0.8 * Math.random(), 0.1 + 0.8 * Math.random()];
+        await face.click({ position: { x: box.width * x, y: box.height * y } });
+        await p.waitForSelector(`.fw-chip:nth-child(${i + 1}).done`);
+        if (k === 0 && i === 2) await shot(p, 'fukuwarai-1-place');
+      }
+    }
+    await aki.waitForSelector('.fw-gallery');
+    await shot(haru, 'fukuwarai-2-reveal');
+    const aScore = Number((await aki.locator('.fw-card.me .fw-score').innerText()).match(/\d+/)[0]);
+    assert.ok(aScore >= 40, `あきの点 ${aScore}`);
+    await aki.getByRole('button', { name: '最終結果へ' }).click();
+    await haru.waitForSelector('button:has-text("もう一回")');
+    assert.match(await aki.locator('.log').innerText(), /勝ち！/);
+    await aki.getByRole('button', { name: 'もう一回' }).click();
+    await haru.waitForSelector('.fw-face.can');
+  },
 };
 
 try {

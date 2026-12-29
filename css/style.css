@@ -1808,3 +1808,22 @@ button.kk-card { cursor: pointer; }
 .ko-chip { background: rgb(255 255 255 / 0.12); border-radius: 999px; padding: 3px 10px; font-weight: 700; }
 .seat.ko-out { opacity: 0.5; }
 @media (max-width: 420px) { .ko-form { grid-template-columns: minmax(0, 1fr) auto; } .ko-form .ko-pass { grid-column: 1 / 3; } }
+
+/* 福笑い */
+.fw-stage { position: relative; width: min(100%, 420px); margin: 8px auto; }
+.fw-face { display: block; width: 100%; height: auto; background: #f7efe2; border-radius: 14px; box-shadow: 0 3px 10px rgb(0 0 0 / 0.3); }
+.fw-face.can { cursor: crosshair; }
+.fw-tap { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 2px solid #ffd36b; pointer-events: none; animation: fw-tap 0.5s ease-out forwards; }
+@keyframes fw-tap { from { transform: scale(0.4); opacity: 1; } to { transform: scale(2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fw-tap { animation: none; opacity: 0; } }
+.fw-parts { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.fw-chip { padding: 2px 8px; border-radius: 999px; background: rgb(255 255 255 / 0.1); font-size: 0.8rem; }
+.fw-chip.done { opacity: 0.45; text-decoration: line-through; }
+.fw-chip.now { background: #ffd36b; color: #3a2a00; font-weight: 800; }
+.fw-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 8px 0; }
+.fw-card { display: grid; gap: 4px; justify-items: center; text-align: center; }
+.fw-card.me .fw-name { color: #ffd36b; }
+.fw-card.answer { opacity: 0.85; }
+.fw-name { font-weight: 800; }
+.fw-score { font-weight: 900; color: #ffd36b; }
+@media (max-width: 420px) { .fw-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
