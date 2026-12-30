@@ -2541,6 +2541,44 @@ const scenarios = {
     await aki.getByRole('button', { name: 'もう一回' }).click();
     await haru.waitForSelector('.fw-face.can');
   },
+  async odeko() {
+    const { pages } = await openGame('おでこポーカー', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.locator('select:has(option[value="12"])').selectOption('5');
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    const [aki, haru] = pages;
+    await aki.waitForSelector('.od-seats');
+    // 自分の札は「？」、ほかの人の札は見える
+    assert.equal(await aki.locator('.od-seat.me .pcard.od-back').count(), 1);
+    assert.equal(await aki.locator('.od-seat:not(.me) .pcard:not(.od-back)').count(), 2);
+    let acts = 0, shots = 0;
+    for (let i = 0; i < 300; i++) {
+      if (await has(aki, 'button:has-text("もう一回")')) break;
+      if (await has(aki, 'button:has-text("次の回へ")')) {
+        if (shots === 1) { await shot(haru, 'odeko-2-show'); shots++; }
+        await aki.getByRole('button', { name: '次の回へ' }).click(); continue;
+      }
+      if (await has(aki, 'button:has-text("最終結果へ")')) { await aki.getByRole('button', { name: '最終結果へ' }).click(); continue; }
+      let acted = false;
+      for (const [k, p] of pages.entries()) {
+        if (!(await has(p, '.od-actions'))) continue;
+        if (!shots) { await shot(p, 'odeko-1-bet'); shots++; }
+        // あきは1回目だけレイズ、あとはコール。はるは3回に1回おりる
+        if (k === 0 && acts === 0) await p.getByRole('button', { name: 'レイズ +1' }).click();
+        else if (k === 1 && acts % 3 === 2) await p.getByRole('button', { name: 'おりる' }).click();
+        else await p.locator('.od-actions .btn.primary').click();
+        acts++; acted = true; break;
+      }
+      await pause(aki, acted ? 120 : 200);
+    }
+    await haru.waitForSelector('button:has-text("もう一回")');
+    await shot(haru, 'odeko-3-end');
+    assert.ok(acts >= 3, `操作 ${acts}`);
+    assert.match(await aki.locator('.log').innerText(), /勝ち！/);
+    await aki.getByRole('button', { name: 'もう一回' }).click();
+    await haru.waitForSelector('text=第1回 / 全5回');
+  },
 };
 
 try {
