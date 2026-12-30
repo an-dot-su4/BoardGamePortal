@@ -1827,3 +1827,23 @@ button.kk-card { cursor: pointer; }
 .fw-name { font-weight: 800; }
 .fw-score { font-weight: 900; color: #ffd36b; }
 @media (max-width: 420px) { .fw-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* おでこポーカー */
+.od-pot { text-align: center; font-weight: 900; font-size: 1.15rem; color: #ffd36b; margin: 4px 0 8px; }
+.od-seats { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.od-seat { display: grid; justify-items: center; gap: 3px; padding: 8px 4px; border-radius: 10px; background: rgb(255 255 255 / 0.06); border: 2px solid transparent; text-align: center; }
+.od-seat.turn { border-color: #ffd36b; }
+.od-seat.me { background: rgb(255 211 107 / 0.12); }
+.od-seat.fold { opacity: 0.5; }
+.od-seat.win { box-shadow: 0 0 0 3px #7fe39a; }
+.od-name { font-weight: 800; font-size: 0.9rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od .pcard { width: 58px; height: 82px; font-size: 1.3rem; }
+.od .pcard.od-back { background: repeating-linear-gradient(45deg, #3b5fa8 0 6px, #4a6fbb 6px 12px); color: #fff; font-size: 1.8rem; font-weight: 900; }
+.od .pcard.mine { animation: od-wobble 2s ease-in-out infinite; }
+@keyframes od-wobble { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .od .pcard.mine { animation: none; } }
+.od-bet { color: #7fd1ff; font-weight: 800; }
+.od-gain { color: #7fe39a; font-weight: 900; }
+.btn.od-fold { background: #ffb4a8; color: #4a1010; }
+.od-actions { justify-content: center; }
+@media (max-width: 420px) { .od-seats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .od .pcard { width: 48px; height: 68px; } }
