@@ -1847,3 +1847,33 @@ button.kk-card { cursor: pointer; }
 .btn.od-fold { background: #ffb4a8; color: #4a1010; }
 .od-actions { justify-content: center; }
 @media (max-width: 420px) { .od-seats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .od .pcard { width: 48px; height: 68px; } }
+
+/* 坊主めくり */
+.bz-stage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center; justify-items: center; text-align: center; margin: 8px 0; }
+.bz-col { display: grid; gap: 4px; justify-items: center; }
+.bz-card { display: inline-grid; place-items: center; align-content: center; width: 70px; height: 100px; border-radius: 6px; border: 3px solid #6b4a1a; background: #fffaf0; color: #2b2b2b; box-shadow: 0 3px 6px rgb(0 0 0 / 0.35); }
+.bz-card.back { background: repeating-linear-gradient(45deg, #2e5a3a 0 6px, #3a6e48 6px 12px); color: #ffe7a3; font-size: 1.6rem; font-weight: 900; border-color: #ffe7a3; }
+.bz-card.empty { background: transparent; border: 2px dashed rgb(255 255 255 / 0.3); box-shadow: none; }
+.bz-card.tono { background: linear-gradient(#fffaf0, #e8e0c8); }
+.bz-card.hime { background: linear-gradient(#fff0f5, #f7c6d8); border-color: #c2416e; }
+.bz-card.bozu { background: linear-gradient(#f0f0f0, #c8c8c8); border-color: #444; }
+.bz-icon { font-size: 2rem; line-height: 1; }
+.bz-kind { font-weight: 900; }
+.bz-card.flip { animation: bz-flip 0.35s ease-out; }
+@keyframes bz-flip { from { transform: rotateY(90deg); } to { transform: none; } }
+.bz-msg { font-weight: 800; min-height: 2.6em; }
+.bz-msg.hime { color: #ffb3cf; }
+.bz-msg.bozu { color: #ffb4a8; }
+.bz-field { font-size: 1.3rem; font-weight: 900; color: #ffd36b; }
+.bz-actions { justify-content: center; }
+.table .btn.bz-draw { font-size: 1.15rem; padding: 10px 22px; }
+.btn.bz-stop { background: #cfe6ff; color: #12304d; }
+.bz-rows { display: grid; gap: 4px; margin-top: 10px; }
+.bz-p { display: grid; grid-template-columns: minmax(0, 1fr) 4em 7em; gap: 8px; align-items: center; padding: 4px 8px; border-radius: 8px; background: rgb(255 255 255 / 0.06); }
+.bz-p.turn { background: rgb(255 211 107 / 0.18); }
+.bz-p.me .bz-name { color: #ffd36b; }
+.bz-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bz-pile { font-weight: 900; text-align: right; }
+.bz-pend { color: #7fd1ff; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .bz-card.flip { animation: none; } }
+@media (max-width: 420px) { .bz-card { width: 58px; height: 84px; } .bz-icon { font-size: 1.6rem; } }
