@@ -2579,6 +2579,34 @@ const scenarios = {
     await aki.getByRole('button', { name: 'もう一回' }).click();
     await haru.waitForSelector('text=第1回 / 全5回');
   },
+  async bozu() {
+    const { pages } = await openGame('坊主めくり', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    const [aki, haru] = pages;
+    let draws = 0, stops = 0, shots = 0;
+    for (let i = 0; i < 600; i++) {
+      if (await has(aki, 'button:has-text("もう一回")')) break;
+      let acted = false;
+      for (const [k, p] of pages.entries()) {
+        if (!(await has(p, '.bz-actions'))) continue;
+        const pend = Number((await p.locator('.bz-stop').innerText()).match(/\+(\d+)/)?.[1] ?? 0);
+        // あきは3枚、はるは1枚めくり中になったら止める
+        if (pend >= (k === 0 ? 3 : 1) && !(await p.locator('.bz-stop').isDisabled())) { await p.locator('.bz-stop').click(); stops++; }
+        else { await p.locator('.bz-draw').click(); draws++; }
+        if (draws === 5 && !shots++) { await pause(p, 400); await shot(p, 'bozu-1-play'); }
+        acted = true; break;
+      }
+      await pause(aki, acted ? 80 : 150);
+    }
+    await haru.waitForSelector('button:has-text("もう一回")');
+    await shot(haru, 'bozu-2-end');
+    assert.ok(draws > 10 && stops > 2, `めくった ${draws}・止めた ${stops}`);
+    assert.match(await aki.locator('.log').innerText(), /勝ち！/);
+    await aki.getByRole('button', { name: 'もう一回' }).click();
+    await haru.waitForSelector('text=第2戦');
+  },
 };
 
 try {
