@@ -1877,3 +1877,25 @@ button.kk-card { cursor: pointer; }
 .bz-pend { color: #7fd1ff; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { .bz-card.flip { animation: none; } }
 @media (max-width: 420px) { .bz-card { width: 58px; height: 84px; } .bz-icon { font-size: 1.6rem; } }
+
+/* みんなで宝さがし */
+.tr-map { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 2px; width: min(100%, 420px); aspect-ratio: 1; margin: 8px auto; padding: 3px; background: #5a3d1a; border-radius: 8px; }
+.tr-cell { position: relative; font: inherit; border: none; padding: 0; border-radius: 4px; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.tr-cell:disabled { cursor: default; }
+.tr-cell.can { cursor: pointer; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.75); }
+.tr-cell.can:hover { filter: brightness(1.15); }
+.tr-t { font-size: min(4.5vw, 1.3rem); opacity: 0.55; }
+.tr-m { position: absolute; top: 2px; right: 3px; font-size: min(3.6vw, 1rem); }
+.tr-x { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: min(6vw, 1.7rem); font-weight: 900; color: #fff; text-shadow: 0 1px 3px #000; }
+.tr-cell.gone { filter: grayscale(0.8) brightness(0.5); }
+.tr-cell.dug { filter: brightness(0.55); }
+.tr-cell.sel { outline: 3px solid #ff6b5b; outline-offset: -3px; }
+.tr-cell.digsel { outline: 3px solid #ffd36b; outline-offset: -3px; }
+.tr-cell.recent { box-shadow: inset 0 0 0 2px #ffd36b; }
+.tr-cell.treasure { filter: none; box-shadow: inset 0 0 0 3px #ffd36b, 0 0 12px #ffd36b; }
+.tr-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; }
+.tr-sw { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; margin-right: 2px; vertical-align: middle; }
+.tr-controls { display: grid; gap: 6px; margin-top: 8px; }
+.tr-modes { display: flex; gap: 6px; justify-content: center; }
+.tr-clues ul { margin: 4px 0 0; padding-left: 1.2em; font-weight: 800; }
+.tr-res { font-weight: 900; }
