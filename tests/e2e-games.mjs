@@ -2607,6 +2607,48 @@ const scenarios = {
     await aki.getByRole('button', { name: 'もう一回' }).click();
     await haru.waitForSelector('text=第2戦');
   },
+  async takara() {
+    const { pages } = await openGame('みんなで宝さがし', ['あき', 'はる'], VIEWPORT, async host => {
+      await host.locator('select:has(option[value="easy"])').selectOption('easy');
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    const [aki, haru] = pages;
+    await aki.waitForSelector('.tr-map');
+    assert.ok((await aki.locator('.tr-clues li').count()) >= 1, '自分のヒントが見える');
+    let erases = 0, digs = 0, shots = 0;
+    for (let i = 0; i < 200; i++) {
+      if (await has(aki, 'button:has-text("次の地図へ")')) break;
+      let acted = false;
+      for (const p of pages) {
+        if (!(await has(p, '.tr-controls'))) continue;
+        const can = p.locator('.tr-cell.can');
+        if ((await can.count()) > 0 && erases < 8) {
+          const n = Math.min(3, await can.count());
+          for (let k = 0; k < n; k++) await p.locator('.tr-cell.can:not(.sel)').first().click();
+          if (!shots++) await shot(p, 'takara-1-erase');
+          await p.getByRole('button', { name: /マス消す/ }).click();
+          erases++;
+        } else {
+          await p.getByRole('button', { name: '⛏️ 掘る' }).click();
+          await p.locator('.tr-cell.can').first().click();
+          await p.getByRole('button', { name: 'ここを掘る！' }).click();
+          digs++;
+        }
+        // 自分の番の表示が消える（次の人の番になる）まで待ってから次へ
+        await p.waitForSelector('.tr-controls', { state: 'detached' });
+        acted = true; break;
+      }
+      await pause(aki, acted ? 150 : 250);
+    }
+    await haru.waitForSelector('button:has-text("次の地図へ")');
+    await shot(haru, 'takara-2-end');
+    assert.ok(erases >= 1, `消した ${erases}・掘った ${digs}`);
+    assert.match(await aki.locator('.log').innerText(), /勝ち|なくなった|使い切った/);
+    assert.ok((await aki.locator('.tr-cell.treasure').count()) === 1, '宝の場所が見える');
+    await aki.getByRole('button', { name: '次の地図へ' }).click();
+    await haru.waitForSelector('text=第2の地図');
+  },
 };
 
 try {
