@@ -2649,6 +2649,37 @@ const scenarios = {
     await aki.getByRole('button', { name: '次の地図へ' }).click();
     await haru.waitForSelector('text=第2の地図');
   },
+  async hasami() {
+    const { pages } = await openGame('はさみ将棋', ['あき'], VIEWPORT, async host => {
+      await host.locator('select:has(option[value="8"])').selectOption('3');
+      await host.getByRole('button', { name: '🤖 CPUを追加' }).click();
+      await host.waitForSelector('#players li:has-text("CPU")');
+    });
+    const [aki] = pages;
+    await aki.waitForSelector('.hs-board');
+    let moves = 0;
+    for (let i = 0; i < 400; i++) {
+      if (await has(aki, 'button:has-text("もう一局")')) break;
+      const mine = aki.locator('.hs-cell:not(:disabled):has(.hs-piece)');
+      const n = await mine.count();
+      if (!n) { await pause(aki, 200); continue; }
+      await mine.nth(Math.floor(Math.random() * n)).click();
+      const go = aki.locator('.hs-cell.go');
+      const g = await go.count();
+      if (!g) { await aki.locator('.hs-cell.sel').click(); continue; }
+      if (moves === 2) await shot(aki, 'hasami-1-select');
+      await go.nth(Math.floor(Math.random() * g)).click();
+      moves++;
+      await aki.waitForSelector('.hs-cell.go', { state: 'detached' });
+      await pause(aki, 150);
+    }
+    await aki.waitForSelector('button:has-text("もう一局")');
+    await shot(aki, 'hasami-2-end');
+    assert.ok(moves >= 2, `動かした ${moves}`);
+    assert.match(await aki.locator('.log').innerText(), /勝ち！/);
+    await aki.getByRole('button', { name: /もう一局/ }).click();
+    await aki.waitForSelector('text=第2局');
+  },
 };
 
 try {

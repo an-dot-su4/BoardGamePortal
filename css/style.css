@@ -1899,3 +1899,22 @@ button.kk-card { cursor: pointer; }
 .tr-modes { display: flex; gap: 6px; justify-content: center; }
 .tr-clues ul { margin: 4px 0 0; padding-left: 1.2em; font-weight: 800; }
 .tr-res { font-weight: 900; }
+
+/* はさみ将棋 */
+.hs-board { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); grid-template-rows: repeat(9, minmax(0, 1fr)); width: min(100%, 480px); aspect-ratio: 1; margin: 6px auto; background: #e3b873; border: 3px solid #6b4a1a; border-radius: 4px; box-shadow: 0 3px 10px rgb(0 0 0 / 0.35); }
+.hs-cell { font: inherit; padding: 0; border: 1px solid rgb(90 60 20 / 0.55); background: transparent; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
+.hs-cell:not(:disabled) { cursor: pointer; }
+.hs-cell.last { background: rgb(255 240 160 / 0.55); }
+.hs-cell.taken { background: rgb(255 120 100 / 0.35); }
+.hs-cell.sel { background: rgb(255 211 107 / 0.8); }
+.hs-cell.go::after { content: ''; width: 30%; height: 30%; border-radius: 50%; background: rgb(60 120 60 / 0.6); }
+.hs-piece { display: flex; align-items: center; justify-content: center; width: 84%; height: 84%; font-weight: 900; font-size: min(5vw, 1.4rem); line-height: 1; clip-path: polygon(50% 0, 88% 18%, 100% 100%, 0 100%, 12% 18%); background: linear-gradient(#f6e3b6, #dcbf82); color: #2b1a0a; }
+.hs-piece.s1 { transform: rotate(180deg); color: #b3261e; }
+.hs-piece.s0.flip { transform: rotate(180deg); }
+.hs-piece.s1.flip { transform: none; }
+.hs-piece.mini { width: 1.6em; height: 1.6em; font-size: 0.9rem; transform: none; }
+.hs-ghost { color: #b3261e; font-weight: 900; opacity: 0.6; }
+.hs-counts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.hs-pl { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgb(255 255 255 / 0.08); border: 2px solid transparent; }
+.hs-pl.turn { border-color: #ffd36b; }
+.hs-pl.me { font-weight: 800; }
